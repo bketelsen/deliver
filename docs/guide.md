@@ -41,6 +41,15 @@
 
 ## From an orchestrator
 
+Give the agent the skill [`drive-deliver`](../.agents/skills/drive-deliver/SKILL.md). It is one file that stands alone. Link it into the folder where the agent looks for skills, for example:
+
+```sh
+ln -s "$PWD/.agents/skills/drive-deliver" ~/.claude/skills/drive-deliver   # Claude Code
+ln -s "$PWD/.agents/skills/drive-deliver" ~/.agents/skills/drive-deliver   # Codex
+```
+
+The agent must also find the program, so put `bin/` on its `PATH` or tell it the path. In short, the skill says:
+
 1. Call `start` with a `--key` that names the work, for example the ID of a ticket. After any doubt, call it again: the same key finds the same run.
 2. Call `wait`, or ask `status` from time to time. If `wait` is cut off, call it again.
 3. Read `outcome`, and choose from `next`:

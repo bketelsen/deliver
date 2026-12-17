@@ -15,8 +15,12 @@ the canonical paths; keep content tool-agnostic.
 Step-by-step procedures live in [.agents/skills/](.agents/skills/); follow
 them rather than improvising, whichever agent you are:
 
-- *(none yet — add the first one when a procedure repeats; start from a copy of
-  .agents/skills/SKILL.template.md)*
+- **Drive `deliver` as an orchestrator** →
+  [.agents/skills/drive-deliver/SKILL.md](.agents/skills/drive-deliver/SKILL.md).
+  It is made for agents that work outside this repository, so it must stand
+  alone: full URLs, no relative links.
+
+Start a new skill from a copy of `.agents/skills/SKILL.template.md`.
 
 ## Code conventions (live — the code exists)
 
@@ -50,9 +54,22 @@ them rather than improvising, whichever agent you are:
 - The run folder is the only state. Change its files with `writeJSON`, and only
   while you hold the lock ([spec](docs/specs/run-folder.md)).
 - A new outcome needs: the constant and its row in `outcomes` (`status.go`), a
-  row in the [command line spec](docs/specs/cli.md#outcomes), and a test.
+  row in the [command line spec](docs/specs/cli.md#outcomes) and in the skill,
+  and a test.
 - Refuse a request with `refuse(code, …)`. Codes are stable; add each new one to
   the [spec](docs/specs/cli.md#errors).
+
+**Keep the skill current.** Calling agents know `deliver` only from the
+[`drive-deliver` skill](.agents/skills/drive-deliver/SKILL.md).
+
+- A change to a command, an option, a default, a status field, an outcome, an
+  error code or a limit updates the skill and the
+  [command line spec](docs/specs/cli.md) in the same PR. So does a change to
+  what a caller should do next.
+- Read the whole skill against the change, not only the line that names it. If
+  nothing in it must change, say so in the PR.
+- `TestDocumentsNameEveryOutcome` guards only the list of outcomes. The rest is
+  yours to check.
 
 **Tests.**
 

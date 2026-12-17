@@ -138,6 +138,12 @@ A refused command prints `{"error": {"code": "…", "message": "…"}}` to stand
 - `--from-pr` uses only reviews and comments since the last push, from authors with the association `OWNER`, `MEMBER` or `COLLABORATOR`.
 - A time limit is a positive whole number with `s`, `m` or `h`.
 
+## Derived artifacts
+
+| Artifact | Derivation |
+| --- | --- |
+| [`drive-deliver` skill](../../.agents/skills/drive-deliver/SKILL.md) | Its table covers every outcome. A test compares the two |
+
 ## References
 
 - Rationale: [ADR-0004](../adr/0004-separate-the-delivery-engine-from-the-orchestrator.md), [ADR-0009](../adr/0009-give-callers-keys-outcomes-and-next-commands.md)
