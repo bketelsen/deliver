@@ -3,7 +3,7 @@
 Some conventions are decided at org level. They are ADRs in
 [frostyard/core](https://github.com/frostyard/core/tree/main/docs/adr).
 
-These ADRs bind a repository made from this template. The list below says what
+These ADRs bind this repository. The list below says what
 each one binds here, and where it lives in this repository.
 
 ## Baseline decisions

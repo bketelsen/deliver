@@ -19,7 +19,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:
@@ -27,12 +27,11 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      # Node comes from mise.toml and mise.lock (ADR-0043), checksum-verified,
-      # the same way a developer's `mise install` does.
+      # The tools come from mise.toml, mise.lock and go.mod (core ADR-0043),
+      # checksum-verified, the same way a developer's `mise install` does.
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
           install: true
-          install_args: node
           cache: true
       - run: make ci BASE="$BASE"
         env:

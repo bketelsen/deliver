@@ -16,6 +16,14 @@ Docs are split by the question they answer:
 - [0001 — Record architecture decisions](adr/0001-record-architecture-decisions.md)
 - [0002 — Agent-portable instruction surface](adr/0002-agent-portable-instruction-surface.md)
 - [0003 — Verify gate, risk paths and corrections](adr/0003-verify-gate-risk-paths-and-corrections.md)
+- [0004 — Separate the delivery engine from the orchestrator](adr/0004-separate-the-delivery-engine-from-the-orchestrator.md)
+- [0005 — Run the pipeline with acp-runner](adr/0005-run-the-pipeline-with-acp-runner.md)
+- [0006 — Bind every gate to one commit](adr/0006-bind-every-gate-to-one-commit.md)
+- [0007 — Keep credentials from agents and sandbox the reviewer](adr/0007-keep-credentials-from-agents-and-sandbox-the-reviewer.md)
+- [0008 — Keep each run in a folder with one supervisor](adr/0008-keep-each-run-in-a-folder-with-one-supervisor.md)
+- [0009 — Give callers keys, outcomes and next commands](adr/0009-give-callers-keys-outcomes-and-next-commands.md)
+- [0010 — Label a pull request only after quiet checks](adr/0010-label-a-pull-request-only-after-quiet-checks.md)
+- [0011 — Test the pipeline with fake agents in the gate](adr/0011-test-the-pipeline-with-fake-agents-in-the-gate.md)
 
 ### Org-wide decisions
 
@@ -23,20 +31,24 @@ Docs are split by the question they answer:
 
 ### Guides
 
-- [After you create a repository from this template](new-repository.md)
+- [Use deliver](guide.md) — by hand, from an orchestrator, with a bot account
+- [After you create a repository from this template](new-repository.md) — GitHub settings
 
 ### Design
 
-- [Product vision](design/vision.md) — intended users, experience and scope
-- [Agent-ready repository](design/agent-ready-repository.md)
+- [Product vision](design/vision.md) — intended users, experience and scope (draft)
+- [Delivery pipeline](design/delivery-pipeline.md) — the steps, the gates and what each part may do
+- [Run engine](design/run-engine.md) — runs, attempts, the supervisor and the workspace
+- [Agent-ready repository](design/agent-ready-repository.md) — how this repository is set up for agents
 
 ### Specs
 
-*(none yet)*
+- [Command line](specs/cli.md) — commands, JSON, outcomes and error codes
+- [Run folder](specs/run-folder.md) — the files of one run
 
 ### Plans
 
-*(none yet)*
+- [Roadmap](plans/roadmap.md)
 
 ## Conventions
 

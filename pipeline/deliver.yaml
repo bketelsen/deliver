@@ -1,0 +1,84 @@
+name: deliver
+description: Claude codes a spec, make verifies, Codex reviews, scripts open the PR and wait for GitHub
+# `deliver` runs this. It prepares the workspace and the environment.
+#
+#   enter -> baseline -> code -> verify -> review -> gate -> publish -> ci -> ready
+#     |                           ^  |               |          ^
+#     v                           |  v               |          |
+#   reenter ------------------->  fix <--------------+          |
+#     |                                                         |
+#     +---------------------------------------------------------+
+#
+# Steps with only `run` are plain scripts: no model takes part, and only their
+# exit code picks the next step. `publish` refuses any commit that did not pass
+# both `verify` and `review`, whichever way the run got there.
+
+providers:
+  claude:
+    command: scripts/no-credentials.sh
+    args: [node_modules/.bin/claude-agent-acp]
+    model: opus
+  codex:
+    command: scripts/no-credentials.sh
+    args: [node_modules/.bin/codex-acp]
+    model: gpt-6.3-astra
+
+steps:
+  # A runbook always starts at its first step, so these two pick the entry:
+  # a new delivery, `resume` of one that only has to be published, or `revise`.
+  # For `revise`, the "failure" output is the feedback, which the runner then
+  # attaches to the prompt of `fix`.
+  - id: enter
+    run: { command: scripts/enter.sh, args: [start] }
+    on: { success: baseline, failure: reenter }
+  - id: reenter
+    run: { command: scripts/enter.sh, args: [publish] }
+    on: { success: publish, failure: fix }
+
+  # Spend no tokens when the base commit already fails its own check.
+  - id: baseline
+    run: { command: scripts/baseline.sh, timeout: 86400000 }
+
+  - id: code
+    provider: claude
+    do: { file: prompts/code.md }
+    run: { command: scripts/question.sh }
+
+  # Commits the work, then runs the repository's mandatory check on that commit.
+  - id: verify
+    run: { command: scripts/verify.sh, timeout: 86400000 }
+    on:
+      success: review
+      failure: { target: fix, maxAttempts: 3, fallback: FAIL }
+
+  - id: review
+    provider: codex
+    do: { file: prompts/review.md }
+    run: { command: scripts/check-review.sh }
+    retry: { maxAttempts: 2, fallback: FAIL }
+  - id: gate
+    run: { command: scripts/gate.sh }
+    on:
+      success: publish
+      failure: { target: fix, maxAttempts: 2, fallback: FAIL }
+
+  - id: publish
+    run: { command: scripts/publish.sh }
+  # Wait for the required checks on GitHub, then ask a person to look.
+  # Both do nothing in a dry run. They enforce the CI time limit themselves.
+  - id: ci
+    run: { command: scripts/ci.sh, timeout: 86400000 }
+  - id: ready
+    run: { command: scripts/ready.sh, timeout: 86400000 }
+    on:
+      success: END
+
+  # The runner attaches the failed step's output to this prompt. Every fix goes
+  # back through verify, and so through a new review.
+  - id: fix
+    provider: claude
+    do: { file: prompts/fix.md }
+    run: { command: scripts/question.sh }
+    on:
+      success: verify
+      failure: FAIL

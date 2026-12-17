@@ -1,0 +1,15 @@
+name: triage
+description: Claude turns an idea or an issue into a spec for `deliver start`, or turns it down
+
+providers:
+  claude:
+    command: scripts/no-credentials.sh
+    args: [node_modules/.bin/claude-agent-acp]
+    model: opus
+
+steps:
+  - id: triage
+    provider: claude
+    do: { file: prompts/triage.md }
+    run: { command: scripts/check-triage.sh }
+    retry: { maxAttempts: 2, fallback: FAIL }

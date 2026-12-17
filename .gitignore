@@ -6,3 +6,9 @@
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Build output, installed packages and run folders
+/bin/
+/runs/
+node_modules/
+/pipeline/.sandbox-*/

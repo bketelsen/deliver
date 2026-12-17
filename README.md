@@ -1,57 +1,69 @@
-<!-- readme-kind: org -->
-# agentic-template
+<!-- readme-kind: tool -->
+# deliver
 
-A GitHub template for repositories that LLM agents build and maintain, for maintainers and teams who want reliable, reviewable agent work. It provides no application code; it provides portable agent instructions, a documentation structure with templates, a verify gate, and a starting point for skills.
+[![CI](https://github.com/bketelsen/deliver/actions/workflows/ci.yml/badge.svg)](https://github.com/bketelsen/deliver/actions/workflows/ci.yml)
 
-**Status:** in production. New repositories copy it from `main`; it has no versioned releases.
+**A spec goes in. A pull request that earned your time comes out.**
 
-**Documentation:** [docs/README.md](docs/README.md)
+deliver is a command for agents and people who hand coding work to other agents. It runs one fixed pipeline: Claude writes the change, the repository's own check must pass, Codex reviews, and only then a pull request opens. Scripts run the gates, so no agent can skip one.
 
-## What is here
+**Status:** pre-release. It is on trial with real repositories, and its commands can change.
 
-| Path | What it is |
-| --- | --- |
-| `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursorrules`, `.github/copilot-instructions.md` | Canonical agent instructions and tool-facing symlinks |
-| `.agents/skills/`, `.claude/skills` | Canonical shared skills and the Claude skills symlink |
-| `docs/` | ADRs, designs, specs, plans and documentation indexes |
-| `Makefile` | The verify, check and CI gate |
-| `mise.toml`, `mise.lock` | Pinned tool versions |
-| `scripts/` | Template and corrections validation scripts |
-| `test/` | Node.js fixtures and gate tests |
-| `addons/` | Optional extras, installed by hand: [changelog fragments](addons/changelog/README.md) |
-| `.memory/` | The corrections inbox: 1 file per record in `.memory/corrections/` |
-| `.github/` | Risk paths, dependabot settings, pull request guidance and workflows |
-| `LICENSE`, `SECURITY.md` | License text and private vulnerability reporting |
+**Documentation:** [guide](docs/guide.md) and [all documents](docs/README.md)
+
+## What it does
+
+- **Forces the mandatory check.** `make ci` or `make verify` must pass on the exact commit that goes into the pull request ([why](docs/adr/0006-bind-every-gate-to-one-commit.md)).
+- **Gets a second opinion.** A model from another vendor reviews in a read-only sandbox, and a blocking finding goes back to the author ([pipeline](docs/design/delivery-pipeline.md)).
+- **Calls you at the right time.** It waits for the required checks on GitHub, then marks the draft ready and adds the label `ready-for-human` ([why](docs/adr/0010-label-a-pull-request-only-after-quiet-checks.md)).
+- **Takes feedback.** `revise` changes the same pull request and passes every gate again ([guide](docs/guide.md)).
+- **Fits an orchestrator.** Commands return at once and print JSON with a specific outcome and the possible next commands ([spec](docs/specs/cli.md)).
+- **Survives.** A run outlives its caller, and `resume` continues it after a crash ([design](docs/design/run-engine.md)).
+
+## Requirements
+
+Linux, git, make, [mise](https://mise.jdx.dev), and [gh](https://cli.github.com) with a login. Claude Code and Codex must be logged in on the same machine.
+
+## Install
+
+```sh
+git clone https://github.com/bketelsen/deliver.git && cd deliver
+mise install
+mise exec -- make build
+```
+
+The program finds its pipeline next to `bin/`, so keep it in the checkout.
 
 ## Use
 
-1. Click **Use this template** on GitHub, or run `gh repo create myproject --private --template bketelsen/agentic-template` (or `--public`).
-2. In `AGENTS.md`, replace the title and intro, then fill in the commented placeholder sections as the project takes shape. Put project checks behind `make verify` in the `Makefile`; CI runs the gate.
-3. Set the dates in `docs/adr/0001`, `0002` and `0003` to today; these ADRs are pre-accepted because this template implements them.
-4. Set the copyright holder and year in `LICENSE`. Keep MIT unless the project inherits GPL-3.0.
-5. Replace the repository URL and supported-versions section in `SECURITY.md` with your own values.
-6. Add a `.github/dependabot.yml` entry for each package ecosystem that the project adds: `gomod`, `npm`, `cargo`, `docker`. Give each entry 1 group with `patterns: ["*"]` and no `applies-to`, and a `schedule` of only `interval: "monthly"`, like the `github-actions` entry (core [ADR-0075](https://github.com/frostyard/core/blob/main/docs/adr/0075-batch-routine-pull-requests.md), [ADR-0089](https://github.com/frostyard/core/blob/main/docs/adr/0089-run-dependabot-version-updates-monthly-in-one-entry-per-ecosystem.md)). An ecosystem with manifests in several directories gets 1 entry with a `directories:` list, not 1 entry for each directory.
-7. For a released Go project, add `.svu.yml` and a `bump` target that runs `svu next`; use the Go and golangci-lint versions of core's `frostyard-go-repo` skill.
-8. For a user-facing tool, add a `site/` documentation site (core [ADR-0070](https://github.com/frostyard/core/blob/main/docs/adr/0070-build-tool-docs-sites-with-materialx-on-github-pages.md)).
-9. Write the first real ADR, `0004`, for the first significant choice — language, framework or storage — and continue for later choices.
-10. Write `README.md` for the new project from core's [frostyard-readme skill](https://github.com/frostyard/core/blob/main/.agents/skills/frostyard-readme/SKILL.md) and [core ADR-0072](https://github.com/frostyard/core/blob/main/docs/adr/0072-write-every-readme-to-one-standard.md). Run its checker, `check-readme.mjs`, until it prints `ok`. Update [docs/design/agent-ready-repository.md](docs/design/agent-ready-repository.md) when the project changes its structure.
-11. Draft the [product vision](docs/design/vision.md) from existing evidence. Bring open questions to the product owner and record their approval before treating the draft as product direction. Link the approved vision from the project README.
-12. Complete the repository admin steps for the labels, ruleset, private vulnerability reporting and risk paths in [docs/new-repository.md](docs/new-repository.md).
+```sh
+bin/deliver triage --repo OWNER/REPO --issue 12 | jq .spec > spec.json
+bin/deliver start --repo OWNER/REPO --spec spec.json    # a dry run; prints the run ID
+bin/deliver wait RUN
+bin/deliver resume RUN --publish                        # opens the pull request
+bin/deliver revise RUN --from-pr                        # works on the review comments
+```
 
-The full checklist is core's [repository baseline spec](https://github.com/frostyard/core/blob/main/docs/specs/repository-baseline.md).
+The [guide](docs/guide.md) explains each step, and the [spec](docs/specs/cli.md) lists every option and outcome.
 
 ## How it works
 
-The template makes agents use one canonical instruction surface, category-based documentation, reusable templates and skills, two-way cross-links, live conventions and a verify gate. It keeps the mechanism in `AGENTS.md`, docs and code, so each agent sees the same repository. For the full design, read [agent-ready repository](docs/design/agent-ready-repository.md).
+[acp-runner](https://github.com/ranvirsingh/acp-runner) runs the steps in [`pipeline/deliver.yaml`](pipeline/deliver.yaml) and talks to both agents over the Agent Client Protocol. The Go program around it keeps each run in a folder with its own supervisor process. Read the designs of the [pipeline](docs/design/delivery-pipeline.md) and the [engine](docs/design/run-engine.md).
+
+## Limits
+
+- **Claude is not sandboxed.** It can run any command as you. Use only specs that you trust, or a machine without other secrets ([why](docs/adr/0007-keep-credentials-from-agents-and-sandbox-the-reviewer.md)).
+- An agent turn has no time limit, and nothing limits the number of runs at the same time.
+- A check that fetches private modules fails, because it gets no credentials.
+- Nothing deletes old runs.
 
 ## Develop
 
 ```sh
 mise install
-make ci
+make ci        # about 5 minutes, no tokens
+make sandbox   # after an upgrade in pipeline/package.json; uses a few tokens
 ```
-
-`make verify` needs only Node.js 22 or later and `make`; it uses no package manager and no third-party dependency. Clone with `core.symlinks=true` on Windows.
 
 ## Where to go next
 
