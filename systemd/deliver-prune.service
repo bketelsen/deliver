@@ -1,0 +1,9 @@
+[Unit]
+Description=Remove the workspaces that no deliver run needs any more
+Documentation=https://github.com/bketelsen/deliver/blob/main/docs/guide.md#remove-old-workspaces
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/deliver prune
+Nice=10
+IOSchedulingClass=idle

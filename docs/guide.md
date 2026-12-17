@@ -69,6 +69,31 @@ An outcome such as `check-failed` is not a failed command. Read `outcome`, not t
 
 Set `GH_TOKEN` to a token of the bot. Pushes go over HTTPS with the same identity, so the bot needs no SSH key. Set `user.name` and `user.email` in git's configuration for the author of the commits. GitHub does not let people approve a pull request that they opened, so a bot also keeps your own approval possible.
 
+## Remove old workspaces
+
+Each run keeps a full clone. `prune` removes the clones that nobody needs, and keeps the record of each run, so that the same key still finds it:
+
+```sh
+bin/deliver prune --dry-run
+bin/deliver prune --older-than 7d
+```
+
+A workspace goes as soon as its pull request is merged or closed. A run without a pull request keeps it for 7 days after the last work. An open pull request always keeps it.
+
+To do this every day, link the program and install the timer from a checkout:
+
+```sh
+make build
+mkdir -p ~/.local/bin ~/.config/systemd/user
+ln -s "$PWD/bin/deliver" ~/.local/bin/deliver
+cp systemd/deliver-prune.* ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now deliver-prune.timer
+systemctl --user start deliver-prune.service && journalctl --user -u deliver-prune.service
+```
+
+The service needs `gh` on the `PATH` of your user services (`systemctl --user show-environment`). On a machine where nobody stays logged in, also run `loginctl enable-linger`. The unit fails if a pull request could not be checked.
+
 ## If something is wrong
 
 | What you see | What it means |
@@ -77,4 +102,5 @@ Set `GH_TOKEN` to a token of the bot. Pushes go over HTTPS with the same identit
 | `setup-failed` with mise | A tool that the repository pins is missing; run `mise install` in a checkout of it |
 | `base-broken` | The check fails without any change. Repair the base branch, or see whether the check needs a credential: it has none |
 | `interrupted` again after `resume` | Often a lost login of Claude Code or Codex. Read `deliver logs RUN` |
+| `pruned` in the status | The workspace is gone. If the work is still needed, start it with a new key |
 | `pr-moved` | Somebody pushed to the branch. The pull request is theirs now |

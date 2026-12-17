@@ -47,4 +47,5 @@ what is true.
 ## References
 
 - Shapes: [design: run engine](../design/run-engine.md), [spec: run folder](../specs/run-folder.md)
+- Amended in part by: [ADR-0012](0012-remove-workspaces-but-keep-run-records.md)
 - Builds on: [ADR-0004](0004-separate-the-delivery-engine-from-the-orchestrator.md), [ADR-0005](0005-run-the-pipeline-with-acp-runner.md)

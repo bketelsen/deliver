@@ -85,6 +85,7 @@ if (line.startsWith("api graphql")) {
   log("create");
   console.log(url);
 } else if (line.startsWith("pr view")) {
+  if (existsSync(`${dir}/offline`)) process.exit(1);
   if (args.includes("--jq")) console.log(pr.head);
   else console.log(JSON.stringify({ state: existsSync(`${dir}/merged`) ? "MERGED" : "OPEN", headRefOid: pr.head }));
 } else if (line.startsWith("pr ready") && args.includes("--undo")) {

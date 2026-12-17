@@ -97,6 +97,7 @@ type Status struct {
 	CreatedAt  time.Time    `json:"created_at"`
 	StartedAt  time.Time    `json:"started_at"` // of this attempt
 	FinishedAt *time.Time   `json:"finished_at,omitempty"`
+	Pruned     *Pruned      `json:"pruned,omitempty"`
 	Dir        string       `json:"dir"`
 }
 
@@ -194,6 +195,12 @@ func (r run) statusWhen(held bool) (*Status, error) {
 	}
 	if outcomes[s.Outcome].revise {
 		s.Next = append(s.Next, "revise")
+	}
+	switch err := readJSON(r.path("pruned.json"), &s.Pruned); {
+	case err == nil:
+		s.Next = []string{}
+	case !errors.Is(err, fs.ErrNotExist):
+		return nil, err
 	}
 	return s, nil
 }

@@ -1,6 +1,6 @@
 # Run engine
 
-Living document. Rationale: [ADR-0004](../adr/0004-separate-the-delivery-engine-from-the-orchestrator.md), [ADR-0008](../adr/0008-keep-each-run-in-a-folder-with-one-supervisor.md), [ADR-0009](../adr/0009-give-callers-keys-outcomes-and-next-commands.md), [ADR-0011](../adr/0011-test-the-pipeline-with-fake-agents-in-the-gate.md).
+Living document. Rationale: [ADR-0004](../adr/0004-separate-the-delivery-engine-from-the-orchestrator.md), [ADR-0008](../adr/0008-keep-each-run-in-a-folder-with-one-supervisor.md), [ADR-0009](../adr/0009-give-callers-keys-outcomes-and-next-commands.md), [ADR-0011](../adr/0011-test-the-pipeline-with-fake-agents-in-the-gate.md), [ADR-0012](../adr/0012-remove-workspaces-but-keep-run-records.md).
 Contracts: [command line](../specs/cli.md), [run folder](../specs/run-folder.md).
 
 ## Overview
@@ -26,6 +26,7 @@ caller ─► deliver status, wait, logs
 | `status.go` | The outcomes, what may follow each one, and the status of a run |
 | `run.go` | The lock, the supervisor process, acp-runner and its exit codes |
 | `workspace.go` | Clone, base commit, rebase, the choice of the check, the environment of a run |
+| `prune.go` | `Prune`: which workspaces can go, and their removal |
 | `github.go` | Feedback from a pull request, and `Triage` |
 
 **Start.** The run ID is a short name of the repository and 10 hexadecimal characters of the hash of repository and key. `Start` writes a complete folder under a temporary name and renames it. Of two callers with the same key, one rename succeeds, and the other caller finds the run.
@@ -50,12 +51,12 @@ caller ─► deliver status, wait, logs
 
 - **After a reboot,** every run that worked has the outcome `interrupted`. Find them with `deliver list` and `resume` each one. Nothing does this by itself.
 - **Under systemd,** a service that calls the engine needs `KillMode=process`. The default kills the supervisors together with the service.
-- **Disk.** A run holds a full clone. Delete the folder of a run that is finished and no longer needed.
+- **Disk.** A run holds a full clone with the output of the check. `prune` removes it when nobody needs it, and keeps the rest of the folder. Do not delete a whole run folder: the same key would then start the work again. The caches of Go, npm and the agents are outside the runs, and `prune` does not touch them.
 - **A run that does not stop** after `cancel` gives an error with the process ID of its supervisor after 90 seconds.
 - The tests start the real engine with the test program as the supervisor. See `newWorld` in [`engine_test.go`](../../internal/engine/engine_test.go).
 
 ## References
 
-- Rationale: [ADR-0004](../adr/0004-separate-the-delivery-engine-from-the-orchestrator.md), [ADR-0008](../adr/0008-keep-each-run-in-a-folder-with-one-supervisor.md), [ADR-0009](../adr/0009-give-callers-keys-outcomes-and-next-commands.md), [ADR-0011](../adr/0011-test-the-pipeline-with-fake-agents-in-the-gate.md)
+- Rationale: [ADR-0004](../adr/0004-separate-the-delivery-engine-from-the-orchestrator.md), [ADR-0008](../adr/0008-keep-each-run-in-a-folder-with-one-supervisor.md), [ADR-0009](../adr/0009-give-callers-keys-outcomes-and-next-commands.md), [ADR-0011](../adr/0011-test-the-pipeline-with-fake-agents-in-the-gate.md), [ADR-0012](../adr/0012-remove-workspaces-but-keep-run-records.md)
 - Contracts: [command line](../specs/cli.md), [run folder](../specs/run-folder.md)
 - Built in: [roadmap, phase 1](../plans/roadmap.md)

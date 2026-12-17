@@ -11,7 +11,8 @@ A run is the folder `<runs>/<id>/`, where the ID matches `^[a-z0-9][a-z0-9._-]*-
 | `request.json` | engine | The request of `start` |
 | `setup.json` | engine | `github`, `base_branch`, `base_sha`, `branch`, `check` |
 | `lock`, `pid` | engine | The lock and the process ID of the supervisor |
-| `repo/` | engine, agents, `verify` | The workspace |
+| `repo/` | engine, agents, `verify` | The workspace, until `prune` |
+| `pruned.json` | `prune` | `at` and `reason` of the removal of `repo/` |
 | `handoff/` | agents and scripts | What the steps pass on |
 | `gates/` | scripts | Which commit passed what |
 | `attempts/<n>/` | engine, acp-runner, scripts | One attempt, from 1 |
@@ -70,12 +71,13 @@ Environment of the scripts:
 - The supervisor writes `result.json` before it releases the lock.
 - `gates/verified` and `gates/reviewed` are removed at the start of each `verify`.
 - `publish` pushes only a commit that equals both `gates/verified` and `gates/reviewed`.
+- `prune` holds the lock, and writes `pruned.json` before it removes `repo/`. A run with `pruned.json` never works again.
 - The workspace has no git remote.
 - `review.json` has the verdict `request-changes` if and only if a finding is `blocking`.
 - No file holds a credential.
 
 ## References
 
-- Rationale: [ADR-0006](../adr/0006-bind-every-gate-to-one-commit.md), [ADR-0008](../adr/0008-keep-each-run-in-a-folder-with-one-supervisor.md)
+- Rationale: [ADR-0006](../adr/0006-bind-every-gate-to-one-commit.md), [ADR-0008](../adr/0008-keep-each-run-in-a-folder-with-one-supervisor.md), [ADR-0012](../adr/0012-remove-workspaces-but-keep-run-records.md)
 - Context: [design: run engine](../design/run-engine.md), [design: delivery pipeline](../design/delivery-pipeline.md)
 - Built in: [roadmap, phase 1](../plans/roadmap.md)

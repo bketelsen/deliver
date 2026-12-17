@@ -136,8 +136,12 @@ has every option, field and code.
   invent a new key to get around a run that failed.
 - **Do not edit the run folder, the workspace or the branch.** A push from
   outside ends in `pr-moved`, and the run cannot continue.
-- **Do not delete a run folder** to "start fresh": the same key then starts the
-  work a second time and can open a second pull request.
+- **Do not delete a run folder**, to "start fresh" or to free disk space: the
+  same key then starts the work a second time and can open a second pull
+  request. `deliver prune` frees the space safely; a daily timer can run it.
+- **`pruned` in the status:** the workspace is gone, and `next` is empty. After
+  `merged`, the work is done. After `age`, start it with a new key if the person
+  still wants it. So publish a dry run within 7 days.
 - **Do not merge, approve, or add `ready-for-human` yourself.** The label is the
   statement that all gates passed.
 - **`busy`:** the run works. `wait` for it, or `cancel` it first.
