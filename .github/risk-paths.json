@@ -56,6 +56,51 @@
       "glob": "mise.lock",
       "level": "L1",
       "why": "supply chain: the checksums of the tools that CI installs"
+    },
+    {
+      "glob": "pipeline/scripts/{no-credentials,codex-reviewer}.sh",
+      "level": "L1",
+      "why": "secrets and credentials: what keeps the agents away from logins, files and the network"
+    },
+    {
+      "glob": "pipeline/scripts/publish.sh",
+      "level": "L1",
+      "why": "publication: the only step that pushes, and the check of both gates before it"
+    },
+    {
+      "glob": "pipeline/scripts/**",
+      "level": "L2",
+      "why": "governance: the gates that every delivery must pass"
+    },
+    {
+      "glob": "pipeline/*.yaml",
+      "level": "L2",
+      "why": "governance: the order of the gates and the limits of the loops"
+    },
+    {
+      "glob": "pipeline/prompts/**",
+      "level": "L2",
+      "why": "governance: what the agents may do, and what blocks a review"
+    },
+    {
+      "glob": "pipeline/{package,package-lock}.json",
+      "level": "L1",
+      "why": "supply chain: acp-runner and the adapters, which run with the logins of both agents"
+    },
+    {
+      "glob": "internal/engine/workspace.go",
+      "level": "L1",
+      "why": "secrets and credentials: the environment of the agents and the protected files"
+    },
+    {
+      "glob": "internal/engine/github.go",
+      "level": "L2",
+      "why": "auth: whose comments reach an agent"
+    },
+    {
+      "glob": "go.mod",
+      "level": "L1",
+      "why": "supply chain: the Go version and dependencies"
     }
   ]
 }

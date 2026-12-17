@@ -1,7 +1,7 @@
 # 0003 — Verify gate, risk paths and corrections
 
 - **Status:** Accepted
-- **Date:** YYYY-MM-DD <!-- set when you adopt the template -->
+- **Date:** 2026-12-17
 
 ## Context
 
@@ -71,3 +71,5 @@ file. A core update is a copy from the pinned core commit, not a manual edit.
   line of `.memory/corrections.jsonl`)
 - Note, 2026-12-12: the pull request template names the risk tiers low, medium
   and high; "tier 3" above is the high tier
+- Amended in part by: [ADR-0011](0011-test-the-pipeline-with-fake-agents-in-the-gate.md)
+  (the gate also covers the code, and it installs npm packages)

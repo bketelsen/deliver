@@ -1,12 +1,8 @@
-# Project Name
+# deliver
 
-<!-- One paragraph: what this project is and who it serves. Point at
-docs/README.md as the entry point for everything else. Keep this file under
-~200 lines — it is loaded into every agent session; long files dilute the
-rules that matter. -->
-
-One or two sentences describing the project. Start at
-[docs/README.md](docs/README.md).
+deliver turns a spec into a checked and reviewed pull request. It runs one fixed
+pipeline with Claude, Codex and scripts, for an orchestrating agent or a person.
+Start at [docs/README.md](docs/README.md).
 
 This file (`AGENTS.md`) is the CANONICAL agent instructions — `CLAUDE.md`,
 `GEMINI.md`, `.cursorrules`, and `.github/copilot-instructions.md` are symlinks
@@ -19,29 +15,63 @@ the canonical paths; keep content tool-agnostic.
 Step-by-step procedures live in [.agents/skills/](.agents/skills/); follow
 them rather than improvising, whichever agent you are:
 
-<!-- One bullet per skill: **When to use it** → [.agents/skills/<name>/SKILL.md].
-Add a skill whenever you find yourself re-explaining a multi-step procedure.
-Start from a copy of .agents/skills/SKILL.template.md. -->
-
-- *(none yet — add the first one when a procedure repeats)*
+- *(none yet — add the first one when a procedure repeats; start from a copy of
+  .agents/skills/SKILL.template.md)*
 
 ## Code conventions (live — the code exists)
 
-<!-- The most important section. Rules here must describe the code AS IT IS,
-not aspirations — an agent that follows a stale rule produces broken work.
-Graduate a rule into this list only when the code enforcing or exemplifying
-it has landed; until then it lives in a design doc as intent.
+**Layout.**
 
-Write rules imperatively and concretely, each with enough mechanism to be
-followed without asking ("Storage only via db.Open(slug, migrations)" — not
-"use the database layer"). Point at one canonical example in the code for
-every structural rule. Rules that remove a degree of freedom are the
-valuable ones: every choice an agent doesn't have to make is a failure mode
-removed. -->
+| Path | What it is |
+| --- | --- |
+| `cmd/deliver/` | Options in, JSON out. No logic |
+| `internal/engine/` | Runs, outcomes, workspace, supervisor ([design](docs/design/run-engine.md)) |
+| `pipeline/*.yaml`, `pipeline/prompts/` | The runbooks and the prompts ([design](docs/design/delivery-pipeline.md)) |
+| `pipeline/scripts/` | The gates, and every contact with GitHub |
+| `runs/`, `bin/` | Output, not in git |
 
-- *(add rules as the code that enforces them lands)*
-- Run `make verify` before you call any change done. CI job `verify` runs
-  `make ci`, which also checks the corrections records against the PR base: no
+**Gates.**
+
+- A gate is a script that records the commit it accepted. Never let a model, a
+  prompt or a caller decide whether a gate passed
+  ([ADR-0006](docs/adr/0006-bind-every-gate-to-one-commit.md)).
+- `publish.sh` is the only script that pushes, and only a commit that equals
+  `gates/verified` and `gates/reviewed`.
+- Start every agent and every check of a target repository through
+  `no-credentials.sh`
+  ([ADR-0007](docs/adr/0007-keep-credentials-from-agents-and-sandbox-the-reviewer.md)).
+- A script ends a failed step with `stop <outcome> "<message>"` from `lib.sh`.
+  The message goes to an agent or to the caller, so say what to do.
+- A script that changes something on GitHub must be safe to run twice.
+
+**Engine.**
+
+- Go standard library only. A new dependency needs an ADR.
+- The run folder is the only state. Change its files with `writeJSON`, and only
+  while you hold the lock ([spec](docs/specs/run-folder.md)).
+- A new outcome needs: the constant and its row in `outcomes` (`status.go`), a
+  row in the [command line spec](docs/specs/cli.md#outcomes), and a test.
+- Refuse a request with `refuse(code, …)`. Codes are stable; add each new one to
+  the [spec](docs/specs/cli.md#errors).
+
+**Tests.**
+
+- A change to a gate, a script or an outcome needs a scenario that fails without
+  it ([ADR-0011](docs/adr/0011-test-the-pipeline-with-fake-agents-in-the-gate.md)).
+  `TestGates` in `internal/engine/engine_test.go` is the example. Teach
+  `testdata/fake-agent.mjs` or `testdata/fake-gh.mjs` the behavior.
+- When real GitHub differs from `fake-gh.mjs`, change the fake first and see the
+  test fail.
+- Never run a test against a real GitHub repository.
+
+**Upgrades.** After a change in `pipeline/package.json`, also run
+`make sandbox`. It uses a few tokens and needs a Codex login. If it fails, the
+reviewer can leave its sandbox: do not merge.
+
+**Gate of this repository.**
+
+- Run `make ci` before a push. CI job `verify` runs the same command. It covers
+  the structure of the repository, lint, the build and the tests, and it checks the corrections records against the PR base: no
   record removed or renamed, only an empty `promoted_to` filled, and the old
   corrections file does not come back. Run `make ci BASE=origin/main` for the
   same check locally.
@@ -57,7 +87,8 @@ removed. -->
   `changelog.d/README.md` holds its rules.
 
 **Test reliability.** No sleeps for timing (wait on a condition or inject a
-clock). No network and no wall clock in unit tests (inject them). A flaky test
+clock). No network and no wall clock in unit tests (inject them). The engine
+tests start real processes: wait for a condition with `waitFor`. A flaky test
 gets an issue, then a fix or a quarantine (skip with the issue link) in the
 same PR. Never retry a job or a test until it is green.
 
@@ -77,44 +108,38 @@ that names its category. The gate requires schema version 2.
 **Vendored files.** `scripts/lib/risk-paths.mjs`,
 `scripts/lib/check-readme.mjs` and `scripts/check-corrections.mjs` are copies
 from frostyard/core; never edit them by hand (`make verify` checks their hashes).
-The template gate runs the README checker unchanged for root `README.md`
+The gate runs the README checker unchanged for root `README.md`
 ([core README spec](https://github.com/frostyard/core/blob/main/docs/specs/readme.md),
 baseline B17, rules R1 to R12).
 
 ## Repository boundary
 
-<!-- A new project: replace this section with what does NOT belong in your
-repo (secrets, personal data, generated files that are actually build
-outputs, apps that belong elsewhere). -->
-
-- This repository holds the starting files of a new repository and the gate
-  that checks them. It holds no application code, no secrets, no build outputs
-  and no project-specific content: those belong in the repository created from
-  it.
+- This repository holds the engine, the pipeline and their documentation. It
+  holds no specs of real work, no run folders, no tokens and no private
+  repository names. It is public.
+- What to build, when, and whether to merge belongs to the caller
+  ([ADR-0004](docs/adr/0004-separate-the-delivery-engine-from-the-orchestrator.md)).
+- Rules of one target repository belong in that repository, not in a prompt here.
 - An org-wide rule is decided in frostyard/core (an ADR listed in
   `docs/org-adrs.md`); this repository only follows it. Change the 3 vendored
   core files only by copying them again from core (see **Vendored files**).
 
 ## Releases and dependencies
 
-<!-- A new project: replace this section with its tag format, how a release
-starts, who tags, the version rule and its internal dependencies. -->
-
-- Tag format: none. This repository has no tags and no releases.
-- How a release starts: no release. A new repository copies `main` when it is
-  created from the template; a merge to `main` reaches only repositories
-  created after it, never an existing one.
+- Tag format: none yet. There are no tags and no releases; people use a checkout
+  of `main`.
 - Who tags: nobody. Agents never tag, push tags or create a release.
-- Version rule: none.
-- Internal dependencies (Dependabot bumps the action SHAs monthly; change a
-  `mise.toml` or `mise.lock` pin with `mise lock`):
+- The first release needs `.svu.yml` and a `bump` target (see
+  [org-wide decisions](docs/org-adrs.md#when-they-apply)).
+- Dependencies:
+  - acp-runner and the two ACP adapters, exact versions in
+    `pipeline/package.json` (see **Upgrades**).
+  - Go in `go.mod`, the other tools in `mise.toml`.
   - frostyard/core's reusable workflow `pr-triage.yml`, pinned in
     [`risk-paths.yml`](.github/workflows/risk-paths.yml).
   - The 3 vendored core files (see **Vendored files**), each pinned by core
     commit and sha256 in `checkVendored()` of
     [`scripts/check-template.mjs`](scripts/check-template.mjs).
-- Who uses this repository: every repository created with **Use this
-  template**. Each holds a copy, not a link.
 
 ## Documentation rules
 
@@ -126,9 +151,7 @@ Docs live in `docs/` in four categories. **Every new doc starts from its
 category's `TEMPLATE.md`** and follows its structure:
 
 - `docs/adr/` — why we decided. Immutable once Accepted; reversals are new
-  ADRs that mark the old one Superseded. This includes ADRs 0001 to 0003 that
-  come with the template: their `YYYY-MM-DD` date is a placeholder, not a
-  draft status. A new org-wide rule goes in a core ADR listed in
+  ADRs that mark the old one Superseded. A new org-wide rule goes in a core ADR listed in
   `docs/org-adrs.md`; a new project rule goes in a new ADR.
 - `docs/design/` — how it fits together. Living; updated in place to match
   reality. The [product vision](docs/design/vision.md) is the starting document
