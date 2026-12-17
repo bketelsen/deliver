@@ -55,7 +55,7 @@ The [guide](docs/guide.md) explains each step, and the [spec](docs/specs/cli.md)
 - **Claude is not sandboxed.** It can run any command as you. Use only specs that you trust, or a machine without other secrets ([why](docs/adr/0007-keep-credentials-from-agents-and-sandbox-the-reviewer.md)).
 - An agent turn has no time limit, and nothing limits the number of runs at the same time.
 - A check that fetches private modules fails, because it gets no credentials.
-- Nothing deletes old runs.
+- Old workspaces stay until you run `deliver prune` or install its timer ([guide](docs/guide.md#remove-old-workspaces)).
 
 ## Develop
 

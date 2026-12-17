@@ -98,6 +98,11 @@
       "why": "auth: whose comments reach an agent"
     },
     {
+      "glob": "internal/engine/prune.go",
+      "level": "L2",
+      "why": "destructive operations: which workspaces are deleted, and when"
+    },
+    {
       "glob": "go.mod",
       "level": "L1",
       "why": "supply chain: the Go version and dependencies"

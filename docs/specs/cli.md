@@ -14,6 +14,7 @@ This contract governs the commands, the JSON and the codes of `bin/deliver`. Its
 | `cancel RUN` | status | until the work has stopped |
 | `resume RUN [--publish]` | status | no |
 | `revise RUN [--feedback FILE] [--from-pr]` | status | no |
+| `prune [--older-than AGE] [--dry-run]` | `dry_run`, `freed_bytes`, `removed`, `kept`; see [Prune](#prune) | until it is done |
 | `triage --repo R (--request FILE \| --issue N) [--base B]` | `decision`, `reason`, `spec` | until Claude is done |
 
 `FILE` can be `-` for standard input. Options can come before or after `RUN`. `R` is `owner/name`, a git URL, or a local checkout, whose `origin` is used.
@@ -79,6 +80,7 @@ Environment:
 | `attempt` | integer | Number of the newest attempt |
 | `steps` | array | `step` and `outcome` of each step of this attempt |
 | `created_at`, `started_at`, `finished_at` | string | UTC. `started_at` and `finished_at` are of this attempt |
+| `pruned` | object | Only after `prune` removed the workspace: `at`, and `reason` with `merged`, `closed` or `age` |
 | `dir` | string | The [run folder](run-folder.md) |
 
 Empty optional fields are left out.
@@ -108,6 +110,23 @@ Empty optional fields are left out.
 | `pr-closed` | The pull request is closed or merged | |
 | `unknown` | acp-runner cannot tell whether a repeat is safe | |
 
+`next` is empty for every outcome once the run is pruned.
+
+### Prune
+
+`prune` removes the workspaces that no run needs any more, and reports on each run that still had one. `AGE` is a number with `m`, `h` or `d`; the default is `7d`.
+
+| List | `reason` | Meaning |
+| --- | --- | --- |
+| `removed` | `merged`, `closed` | The state of the pull request |
+| `removed` | `age` | No pull request, and no work for `AGE` |
+| `kept` | `running` | Something works on it |
+| `kept` | `pr-open` | `revise` can still need the workspace |
+| `kept` | `recent` | No pull request, and younger than `AGE` |
+| `kept` | `failed` | `message` says why it could not be checked or removed |
+
+Each entry has `id` and `reason`, and where they apply `pr`, `bytes` and `message`.
+
 ### Errors
 
 A refused command prints `{"error": {"code": "…", "message": "…"}}` to standard error.
@@ -124,12 +143,14 @@ A refused command prints `{"error": {"code": "…", "message": "…"}}` to stand
 | `no-pr`, `no-feedback` | `--from-pr` found no pull request, or no comment that it may use |
 | `agent-failed` | `triage` got no usable answer |
 | `not-installed` | The npm packages of the pipeline are missing |
+| `prune-incomplete` | `prune` left at least one run with the reason `failed` |
 | `internal` | Anything else |
 
 ## Rules
 
 - Every command except `logs` and help writes exactly one JSON value to standard output.
-- A refused command exits with 1. Every other command exits with 0, whatever the outcome of the run is.
+- A refused command exits with 1. Every other command exits with 0, whatever the outcome of the run is. The exception is `prune-incomplete`: the report is on standard output, the error is on standard error, and the exit code is 1.
+- `prune` removes only the workspace. `start` with the same key still finds the run, and `resume` and `revise` return `not-allowed`.
 - `start` with the same key and the same request returns the existing run with `created: false` and changes nothing. `--publish` is not part of the comparison, and it does not change an existing run.
 - `start` with the same key and a different request returns `key-conflict`.
 - `start`, `resume` and `revise` return before the work ends.
@@ -146,6 +167,6 @@ A refused command prints `{"error": {"code": "…", "message": "…"}}` to stand
 
 ## References
 
-- Rationale: [ADR-0004](../adr/0004-separate-the-delivery-engine-from-the-orchestrator.md), [ADR-0009](../adr/0009-give-callers-keys-outcomes-and-next-commands.md)
+- Rationale: [ADR-0004](../adr/0004-separate-the-delivery-engine-from-the-orchestrator.md), [ADR-0009](../adr/0009-give-callers-keys-outcomes-and-next-commands.md), [ADR-0012](../adr/0012-remove-workspaces-but-keep-run-records.md)
 - Context: [design: run engine](../design/run-engine.md), [design: delivery pipeline](../design/delivery-pipeline.md)
 - Built in: [roadmap, phase 1](../plans/roadmap.md)

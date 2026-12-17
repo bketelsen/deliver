@@ -21,7 +21,7 @@ This plan takes `deliver` from a trial on one machine to a service that an orche
 - A bot account through `GH_TOKEN` ([guide](../guide.md#use-a-bot-account)).
 - A VM without other secrets, because Claude has no sandbox ([ADR-0007](../adr/0007-keep-credentials-from-agents-and-sandbox-the-reviewer.md)).
 - A time limit for an agent turn, and a limit for runs at the same time.
-- A rule for old run folders.
+- A rule for old run folders: done 2026-12-17 with `prune` and a daily timer ([ADR-0012](../adr/0012-remove-workspaces-but-keep-run-records.md)).
 - **Done when:** an orchestrating agent delivers 5 tasks in the VM, and no person touches the VM.
 
 ## Phase 4 — Network listener

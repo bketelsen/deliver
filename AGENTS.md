@@ -32,6 +32,7 @@ Start a new skill from a copy of `.agents/skills/SKILL.template.md`.
 | `internal/engine/` | Runs, outcomes, workspace, supervisor ([design](docs/design/run-engine.md)) |
 | `pipeline/*.yaml`, `pipeline/prompts/` | The runbooks and the prompts ([design](docs/design/delivery-pipeline.md)) |
 | `pipeline/scripts/` | The gates, and every contact with GitHub |
+| `systemd/` | The daily timer for `prune` ([guide](docs/guide.md#remove-old-workspaces)) |
 | `runs/`, `bin/` | Output, not in git |
 
 **Gates.**

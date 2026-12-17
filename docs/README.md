@@ -24,6 +24,7 @@ Docs are split by the question they answer:
 - [0009 — Give callers keys, outcomes and next commands](adr/0009-give-callers-keys-outcomes-and-next-commands.md)
 - [0010 — Label a pull request only after quiet checks](adr/0010-label-a-pull-request-only-after-quiet-checks.md)
 - [0011 — Test the pipeline with fake agents in the gate](adr/0011-test-the-pipeline-with-fake-agents-in-the-gate.md)
+- [0012 — Remove workspaces but keep run records](adr/0012-remove-workspaces-but-keep-run-records.md)
 
 ### Org-wide decisions
 
@@ -31,7 +32,7 @@ Docs are split by the question they answer:
 
 ### Guides
 
-- [Use deliver](guide.md) — by hand, from an orchestrator, with a bot account
+- [Use deliver](guide.md) — by hand, from an orchestrator, with a bot account, and the removal of old workspaces
 - [After you create a repository from this template](new-repository.md) — GitHub settings
 
 ### Design

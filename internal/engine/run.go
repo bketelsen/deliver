@@ -24,6 +24,7 @@ import (
 //	repo/               the workspace; it has no git remote
 //	handoff/  gates/    see pipeline/scripts/lib.sh
 //	attempts/<n>/       attempt.json, log, state/ (acp-runner's journal), result.json
+//	pruned.json         says that repo/ was removed; see Prune
 //	lock                held by the supervisor while it works
 type run struct {
 	engine *Engine
@@ -95,6 +96,9 @@ func (r run) next(decide func(*Status, Attempt) (*Attempt, error)) (*Status, err
 	s, err := r.statusWhen(false)
 	if err != nil {
 		return nil, err
+	}
+	if s.Pruned != nil {
+		return nil, refuse("not-allowed", "the workspace of run %s was removed (%s), so it cannot continue; start the work again with a new key", r.id, s.Pruned.Reason)
 	}
 	last, err := r.attempt()
 	if err != nil {

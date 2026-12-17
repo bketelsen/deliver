@@ -30,6 +30,7 @@ const usage = `usage: deliver <command> [options]
   cancel  <run>                                       stop it; resume can continue it
   resume  <run> [--publish]                           continue without new instructions
   revise  <run> [--feedback <file|->] [--from-pr]     change the result, then pass every gate again
+  prune   [--older-than 7d] [--dry-run]               remove the workspaces that nobody needs any more
   triage  --repo <repo> (--request <file|-> | --issue <n>)
                                                       ask Claude to write a spec
 
@@ -94,6 +95,17 @@ func run(args []string) error {
 			}
 			return e.Revise(id, feedback, *fromPR)
 		})
+	case "prune":
+		olderThan := flags.String("older-than", "7d", "age without work after which a run without a pull request loses its workspace, with m, h or d")
+		dryRun := flags.Bool("dry-run", false, "only report what would be removed")
+		if err := parse(flags, args, 0); err != nil {
+			return err
+		}
+		report, err := e.Prune(*olderThan, *dryRun)
+		if report == nil {
+			return err
+		}
+		return errors.Join(show(report, nil), err)
 	case "logs":
 		follow := flags.Bool("follow", false, "go on until the run is not running")
 		check := flags.Bool("check", false, "show the last output of the repository's check instead")
