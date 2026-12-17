@@ -1,0 +1,61 @@
+{
+  "schema_version": 2,
+  "default_level": "L3",
+  "paths": [
+    {
+      "glob": ".github/risk-paths.json",
+      "level": "L2",
+      "why": "governance: the high-risk path list"
+    },
+    {
+      "glob": ".github/workflows/**",
+      "level": "L2",
+      "why": "governance: CI, the risk-paths caller and token permissions"
+    },
+    {
+      "glob": "Makefile",
+      "level": "L2",
+      "why": "governance: the verify gate"
+    },
+    {
+      "glob": "scripts/check-template.mjs",
+      "level": "L2",
+      "why": "governance: the template verification gate"
+    },
+    {
+      "glob": "scripts/check-corrections.mjs",
+      "level": "L2",
+      "why": "governance: the corrections validation gate"
+    },
+    {
+      "glob": "scripts/changelog.mjs",
+      "level": "L2",
+      "why": "governance: the advisory changelog-fragment checker and release renderer"
+    },
+    {
+      "glob": "addons/**",
+      "level": "L2",
+      "why": "governance: add-on installers, checkers and workflows"
+    },
+    {
+      "glob": "changelog.mk",
+      "level": "L2",
+      "why": "governance: the Makefile hooks of the changelog add-on"
+    },
+    {
+      "glob": "scripts/lib/**",
+      "level": "L2",
+      "why": "governance: the vendored risk-path validator and matcher, and README checker"
+    },
+    {
+      "glob": "mise.toml",
+      "level": "L1",
+      "why": "supply chain: the tool pins that CI installs"
+    },
+    {
+      "glob": "mise.lock",
+      "level": "L1",
+      "why": "supply chain: the checksums of the tools that CI installs"
+    }
+  ]
+}
