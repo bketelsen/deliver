@@ -8,11 +8,12 @@ This plan takes `deliver` from a trial on one machine to a service that an orche
 - Runs, outcomes, `resume` and `revise`: [design: run engine](../design/run-engine.md), [spec: command line](../specs/cli.md), [spec: run folder](../specs/run-folder.md).
 - **Done when:** a spec becomes a checked and reviewed commit on a local git remote with the real agents, and a `revise` updates it.
 
-## Phase 2 — Trial on GitHub (in progress)
+## Phase 2 — Trial on GitHub (done 2026-12-17)
 
-- Done 2026-12-17: one real delivery, [frostyard/updex#581](https://github.com/frostyard/updex/pull/581). It passed every gate and every required check, and it was merged. The label did not stay, because `ready` did not see a running Copilot review ([ADR-0010](../adr/0010-label-a-pull-request-only-after-quiet-checks.md)). `ready` now reads both lists of checks.
-- A second delivery, to see the label stay.
-- One `revise` on a real pull request.
+- One real delivery, [frostyard/updex#581](https://github.com/frostyard/updex/pull/581). It passed every gate and every required check, and it was merged. The label did not stay, because `ready` did not see a running Copilot review ([ADR-0010](../adr/0010-label-a-pull-request-only-after-quiet-checks.md)). `ready` now reads both lists of checks.
+- A second delivery, [frostyard/updex#582](https://github.com/frostyard/updex/pull/582). The label stayed.
+- One `revise` of #582. The label and "ready" went away before the new commit arrived, the new commit passed every gate, and the label came back and stayed.
+- Not seen on a real pull request yet: `revise --from-pr`, and the label after a Copilot review, because #582 removes that review from updex.
 - **Done when:** a pull request that `deliver` opened keeps the label `ready-for-human`, and a revised commit gets it again.
 
 ## Phase 3 — Run without supervision
@@ -38,7 +39,7 @@ This plan takes `deliver` from a trial on one machine to a service that an orche
 ## Open questions
 
 - **Who limits repeated revisions?** Today, only the caller. Decide by phase 3.
-- **Should `--from-pr` read review bots?** Today, it reads only people with a role in the repository. Decide in phase 2.
+- **Should `--from-pr` read review bots?** Today, it reads only people with a role in the repository. Decide by phase 3.
 
 ## References
 
