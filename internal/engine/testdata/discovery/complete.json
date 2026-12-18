@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "repo": "example/widgets",
+  "revision": "0123456789abcdef0123456789abcdef01234567",
+  "focus": "error handling in the HTTP server",
+  "status": "complete",
+  "limit": 3,
+  "specs": 2,
+  "findings": [
+    {
+      "key": "server-ignores-write-errors",
+      "title": "The server ignores errors when it writes a response",
+      "evidence": [
+        "server/handler.go:42 calls w.Write and drops the error",
+        "server/handler.go:77 does the same for JSON responses"
+      ],
+      "rationale": "A client that disconnects leaves no trace in the logs, so failed downloads cannot be told from good ones.",
+      "spec": {
+        "title": "fix: log failed response writes",
+        "description": "Log the error of every response write in server/handler.go, with the request path.",
+        "acceptance": [
+          "A failed write produces one log line with the path and the error.",
+          "A test with a closed connection checks the log line."
+        ],
+        "out_of_scope": [
+          "Retrying writes"
+        ]
+      }
+    },
+    {
+      "key": "timeout-not-configurable",
+      "title": "The read timeout is fixed at 5 seconds",
+      "evidence": [
+        "server/server.go:18 sets ReadTimeout to 5 * time.Second"
+      ],
+      "rationale": "Large uploads on slow links fail, and operators cannot change the limit.",
+      "spec": {
+        "title": "feat: make the read timeout configurable",
+        "description": "Read the read timeout from the READ_TIMEOUT environment variable, default 5s.",
+        "acceptance": [
+          "READ_TIMEOUT=30s sets a read timeout of 30 seconds.",
+          "An invalid value stops the server with a message that names the variable."
+        ],
+        "out_of_scope": []
+      }
+    },
+    {
+      "key": "panic-recovery-missing",
+      "title": "A panic in a handler stops the whole server",
+      "evidence": [
+        "server/server.go:25 registers handlers without a recovery middleware"
+      ],
+      "rationale": "One bad request takes down every other request."
+    }
+  ]
+}

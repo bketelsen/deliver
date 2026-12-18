@@ -1,7 +1,7 @@
 # Run engine
 
-Living document. Rationale: [ADR-0004](../adr/0004-separate-the-delivery-engine-from-the-orchestrator.md), [ADR-0008](../adr/0008-keep-each-run-in-a-folder-with-one-supervisor.md), [ADR-0009](../adr/0009-give-callers-keys-outcomes-and-next-commands.md), [ADR-0011](../adr/0011-test-the-pipeline-with-fake-agents-in-the-gate.md), [ADR-0012](../adr/0012-remove-workspaces-but-keep-run-records.md).
-Contracts: [command line](../specs/cli.md), [run folder](../specs/run-folder.md).
+Living document. Rationale: [ADR-0004](../adr/0004-separate-the-delivery-engine-from-the-orchestrator.md), [ADR-0008](../adr/0008-keep-each-run-in-a-folder-with-one-supervisor.md), [ADR-0009](../adr/0009-give-callers-keys-outcomes-and-next-commands.md), [ADR-0011](../adr/0011-test-the-pipeline-with-fake-agents-in-the-gate.md), [ADR-0012](../adr/0012-remove-workspaces-but-keep-run-records.md), [ADR-0013](../adr/0013-define-discovery-results-before-running-discoveries.md).
+Contracts: [command line](../specs/cli.md), [run folder](../specs/run-folder.md), [discovery result](../specs/discovery-result.md).
 
 ## Overview
 
@@ -28,6 +28,7 @@ caller ─► deliver status, wait, logs
 | `workspace.go` | Clone, base commit, rebase, the choice of the check, the environment of a run |
 | `prune.go` | `Prune`: which workspaces can go, and their removal |
 | `github.go` | Feedback from a pull request, and `Triage` |
+| `discovery.go` | `Discovery`, the result of a read-only investigation, and `ParseDiscovery`, which checks it. Nothing runs an investigation yet |
 
 **Start.** The run ID is a short name of the repository and 10 hexadecimal characters of the hash of repository and key. `Start` writes a complete folder under a temporary name and renames it. Of two callers with the same key, one rename succeeds, and the other caller finds the run.
 
@@ -57,6 +58,6 @@ caller ─► deliver status, wait, logs
 
 ## References
 
-- Rationale: [ADR-0004](../adr/0004-separate-the-delivery-engine-from-the-orchestrator.md), [ADR-0008](../adr/0008-keep-each-run-in-a-folder-with-one-supervisor.md), [ADR-0009](../adr/0009-give-callers-keys-outcomes-and-next-commands.md), [ADR-0011](../adr/0011-test-the-pipeline-with-fake-agents-in-the-gate.md), [ADR-0012](../adr/0012-remove-workspaces-but-keep-run-records.md)
-- Contracts: [command line](../specs/cli.md), [run folder](../specs/run-folder.md)
-- Built in: [roadmap, phase 1](../plans/roadmap.md)
+- Rationale: [ADR-0004](../adr/0004-separate-the-delivery-engine-from-the-orchestrator.md), [ADR-0008](../adr/0008-keep-each-run-in-a-folder-with-one-supervisor.md), [ADR-0009](../adr/0009-give-callers-keys-outcomes-and-next-commands.md), [ADR-0011](../adr/0011-test-the-pipeline-with-fake-agents-in-the-gate.md), [ADR-0012](../adr/0012-remove-workspaces-but-keep-run-records.md), [ADR-0013](../adr/0013-define-discovery-results-before-running-discoveries.md)
+- Contracts: [command line](../specs/cli.md), [run folder](../specs/run-folder.md), [discovery result](../specs/discovery-result.md)
+- Built in: [roadmap, phase 1](../plans/roadmap.md); the discovery result: [roadmap, later](../plans/roadmap.md#later--ideas)

@@ -25,6 +25,7 @@ Docs are split by the question they answer:
 - [0010 — Label a pull request only after quiet checks](adr/0010-label-a-pull-request-only-after-quiet-checks.md)
 - [0011 — Test the pipeline with fake agents in the gate](adr/0011-test-the-pipeline-with-fake-agents-in-the-gate.md)
 - [0012 — Remove workspaces but keep run records](adr/0012-remove-workspaces-but-keep-run-records.md)
+- [0013 — Define discovery results before running discoveries](adr/0013-define-discovery-results-before-running-discoveries.md)
 
 ### Org-wide decisions
 
@@ -46,6 +47,7 @@ Docs are split by the question they answer:
 
 - [Command line](specs/cli.md) — commands, JSON, outcomes and error codes
 - [Run folder](specs/run-folder.md) — the files of one run
+- [Discovery result](specs/discovery-result.md) — the result of a read-only investigation, with ranked findings and their specs
 
 ### Plans
 
