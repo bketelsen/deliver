@@ -32,6 +32,7 @@ This plan takes `deliver` from a trial on one machine to a service that an orche
 
 ## Later / ideas
 
+- Read-only investigations of a repository that propose specs. The result format and its checks exist ([ADR-0013](../adr/0013-define-discovery-results-before-running-discoveries.md), [spec: discovery result](../specs/discovery-result.md)); nothing runs an investigation yet.
 - A container for each run, which would also hold Claude.
 - Settings for each repository, such as the models and the limits of the loops.
 - Releases with svu, and a documentation site ([org-wide decisions](../org-adrs.md#when-they-apply)). Both start to matter when somebody installs `deliver` without a checkout.
@@ -43,4 +44,4 @@ This plan takes `deliver` from a trial on one machine to a service that an orche
 
 ## References
 
-- Implements: [design: delivery pipeline](../design/delivery-pipeline.md), [design: run engine](../design/run-engine.md), [design: product vision](../design/vision.md), [spec: command line](../specs/cli.md), [spec: run folder](../specs/run-folder.md)
+- Implements: [design: delivery pipeline](../design/delivery-pipeline.md), [design: run engine](../design/run-engine.md), [design: product vision](../design/vision.md), [spec: command line](../specs/cli.md), [spec: run folder](../specs/run-folder.md), [spec: discovery result](../specs/discovery-result.md)

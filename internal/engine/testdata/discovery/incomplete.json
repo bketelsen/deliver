@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "repo": "example/widgets",
+  "revision": "0123456789abcdef0123456789abcdef01234567",
+  "focus": "error handling in the HTTP server",
+  "status": "incomplete",
+  "failure": "the investigation reached its time limit after reading 12 of 40 files in server/",
+  "limit": 5,
+  "specs": 3,
+  "findings": [
+    {
+      "key": "server-ignores-write-errors",
+      "title": "The server ignores errors when it writes a response",
+      "evidence": [
+        "server/handler.go:42 calls w.Write and drops the error"
+      ],
+      "rationale": "A client that disconnects leaves no trace in the logs.",
+      "spec": {
+        "title": "fix: log failed response writes",
+        "description": "Log the error of every response write in server/handler.go, with the request path.",
+        "acceptance": [
+          "A failed write produces one log line with the path and the error."
+        ],
+        "out_of_scope": []
+      }
+    }
+  ]
+}

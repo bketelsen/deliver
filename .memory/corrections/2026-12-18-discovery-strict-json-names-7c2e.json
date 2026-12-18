@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-18",
+  "scope": "engine",
+  "correction": "encoding/json matches field names without regard to case, keeps the last of repeated names and decodes a missing or null integer as 0. A contract read by other languages checks exact, unique names and requires fields whose zero value is valid.",
+  "evidence": "deliver run deliver-00b91c7c1a, gate review of internal/engine/discovery.go (ParseDiscovery)",
+  "promoted_to": "internal/engine/discovery_test.go"
+}

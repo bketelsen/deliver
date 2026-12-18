@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "repo": "example/widgets",
+  "revision": "0123456789abcdef0123456789abcdef01234567",
+  "focus": "error handling in the HTTP server",
+  "status": "complete",
+  "limit": 5,
+  "specs": 3,
+  "findings": []
+}

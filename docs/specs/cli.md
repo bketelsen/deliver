@@ -164,6 +164,7 @@ A refused command prints `{"error": {"code": "…", "message": "…"}}` to stand
 | Artifact | Derivation |
 | --- | --- |
 | [`drive-deliver` skill](../../.agents/skills/drive-deliver/SKILL.md) | Its table covers every outcome. A test compares the two |
+| [Discovery result](discovery-result.md) | The `spec` of a finding is a [spec file](#spec-file), with the same checks |
 
 ## References
 
