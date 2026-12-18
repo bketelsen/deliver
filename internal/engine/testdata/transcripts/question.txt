@@ -1,0 +1,151 @@
+$ deliver start --repo <tmp>/acme/widget.git --spec - --publish --check-timeout 1m --ci-timeout 1m
+exit 0
+{
+  "created": true,
+  "id": "<run>",
+  "key": "<key>",
+  "repo": "<tmp>/acme/widget.git",
+  "title": "feat: add ok",
+  "state": "running",
+  "step": "<racing>",
+  "next": [],
+  "publish": true,
+  "attempt": 1,
+  "steps": "<racing>",
+  "created_at": "<time>",
+  "started_at": "<time>",
+  "dir": "<tmp>/runs/<run>"
+}
+$ deliver wait <run>
+exit 0
+{
+  "id": "<run>",
+  "key": "<key>",
+  "repo": "<tmp>/acme/widget.git",
+  "title": "feat: add ok",
+  "state": "finished",
+  "step": "code",
+  "outcome": "needs-info",
+  "reason": "Which ok?",
+  "next": [
+    "revise"
+  ],
+  "publish": true,
+  "attempt": 1,
+  "steps": [
+    {
+      "step": "baseline",
+      "outcome": "success"
+    },
+    {
+      "step": "code",
+      "outcome": "failure"
+    }
+  ],
+  "created_at": "<time>",
+  "started_at": "<time>",
+  "finished_at": "<time>",
+  "dir": "<tmp>/runs/<run>"
+}
+$ deliver resume <run>
+exit 1
+stderr: {"error":{"code":"not-allowed","message":"run <run> cannot be resumed from the outcome needs-info; allowed: revise"}}
+$ deliver revise <run> --feedback -
+exit 0
+{
+  "id": "<run>",
+  "key": "<key>",
+  "repo": "<tmp>/acme/widget.git",
+  "title": "feat: add ok",
+  "state": "running",
+  "step": "<racing>",
+  "next": [],
+  "publish": true,
+  "attempt": 2,
+  "steps": "<racing>",
+  "created_at": "<time>",
+  "started_at": "<time>",
+  "dir": "<tmp>/runs/<run>"
+}
+$ deliver wait <run>
+exit 0
+{
+  "id": "<run>",
+  "key": "<key>",
+  "repo": "<tmp>/acme/widget.git",
+  "title": "feat: add ok",
+  "state": "finished",
+  "step": "ready",
+  "outcome": "pushed",
+  "next": [
+    "revise"
+  ],
+  "publish": true,
+  "head": "<commit-1>",
+  "review": {
+    "verdict": "approve",
+    "summary": "fake review",
+    "findings": []
+  },
+  "attempt": 2,
+  "steps": [
+    {
+      "step": "fix",
+      "outcome": "success"
+    },
+    {
+      "step": "verify",
+      "outcome": "success"
+    },
+    {
+      "step": "review",
+      "outcome": "success"
+    },
+    {
+      "step": "gate",
+      "outcome": "success"
+    },
+    {
+      "step": "publish",
+      "outcome": "success"
+    },
+    {
+      "step": "ci",
+      "outcome": "success"
+    },
+    {
+      "step": "ready",
+      "outcome": "success"
+    }
+  ],
+  "created_at": "<time>",
+  "started_at": "<time>",
+  "finished_at": "<time>",
+  "dir": "<tmp>/runs/<run>"
+}
+$ deliver logs <run>
+exit 0
+log: [runner] deliver cwd=<tmp>/runs/<run>/repo
+log: [runner] next: stay → reenter
+log: [runner] next: swap → fix
+log: [runner] next: stay → verify
+log: [runner] next: swap → review
+log: [runner] next: stay → gate
+log: [runner] next: stay → publish
+log: [runner] next: stay → ci
+log: [runner] next: stay → ready
+log: [runner] next: finish → end
+log: [runner] finished
+log: deliver: pushed 
+== effects at the end
+agents: code fix review
+pushes:
+  <none> <commit-1> refs/heads/acp/<run>
+refs:
+  <commit-1> refs/heads/acp/<run>
+  <commit-2> refs/heads/main
+commits:
+  <commit-1> <commit-2> feat: add ok
+  <commit-2>  seed
+refs/heads/acp/<run>:ok = "good\nfixed"
+github:

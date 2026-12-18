@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-18",
+  "scope": "engine",
+  "correction": "A refactor guarded by transcripts must cover every path its seam touches. A dry run then a publish-only resume needs a story against the fake GitHub, which asserts no push and no PR before resume --publish and exactly one after, because with a local remote the scripts never call GitHub. A run whose history mixes unmarked (legacy) and marked attempts needs a resume test that publishes the verified head without running an agent again and leaves the earlier attempt files byte-identical.",
+  "evidence": "deliver run deliver-0fe87bc68e, earlier gate review of internal/engine/engine_test.go (blocking: GitHub dry-run gap and mixed-history resume gap), fixed by TestCLITranscripts story publish-only-resume-github and TestResumeAcrossLegacyBoundary; later gate review of internal/engine/engine_test.go:1232 (missing record)",
+  "promoted_to": "internal/engine/engine_test.go"
+}

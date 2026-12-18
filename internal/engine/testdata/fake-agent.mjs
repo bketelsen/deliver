@@ -32,6 +32,7 @@ const roles = {
     if (!is("never-green", "always-block", "edit-makefile")) writeFileSync("ok", "good\nfixed\n");
   },
   review() {
+    if (is("invalid-review")) return json("review.json", { verdict: "maybe", summary: "", findings: [] });
     const block = is("always-block") || (is("block-once") && !existsSync(`${handoff}/review-last.json`));
     json("review.json", { verdict: block ? "request-changes" : "approve", summary: "fake review", findings: block ? [finding] : [] });
     if (is("reviewer-edits")) writeFileSync("ok", "edited by reviewer\n");

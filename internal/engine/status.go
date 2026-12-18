@@ -1,12 +1,11 @@
 package engine
 
 import (
-	"bufio"
-	"encoding/json"
 	"errors"
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 )
@@ -127,6 +126,11 @@ type Attempt struct {
 	Publish   bool      `json:"publish"`
 	Feedback  string    `json:"feedback,omitempty"`
 	StartedAt time.Time `json:"started_at"`
+	// The runner that runs the attempt, and the format of its state folder.
+	// Both are empty in attempts from before they existed: those are
+	// acp-runner's, with its journal (see runnerOf).
+	Runner      string `json:"runner,omitempty"`
+	StateFormat string `json:"state_format,omitempty"`
 }
 
 // result is the end of an attempt, as the supervisor wrote it.
@@ -156,9 +160,13 @@ func (r run) statusWhen(held bool) (*Status, error) {
 	if err := readJSON(r.attemptPath(1, "attempt.json"), &first); err != nil {
 		return nil, err
 	}
+	steps, err := r.steps(a)
+	if err != nil {
+		return nil, err
+	}
 	s := &Status{
 		ID: r.id, Key: req.Key, Repo: req.Repo, Title: req.Spec.Title, Next: []string{}, Publish: a.Publish,
-		PR: r.gate("pr-url"), Attempt: a.Number, Steps: r.steps(a.Number),
+		PR: r.gate("pr-url"), Attempt: a.Number, Steps: steps,
 		CreatedAt: first.StartedAt, StartedAt: a.StartedAt, Dir: r.dir,
 	}
 	if verified := r.gate("verified"); verified != "" && verified == r.gate("reviewed") {
@@ -205,32 +213,15 @@ func (r run) statusWhen(held bool) (*Status, error) {
 	return s, nil
 }
 
-// steps reads acp-runner's journal. It leaves out the two steps that only pick
-// the entry.
-func (r run) steps(attempt int) []StepResult {
-	list := []StepResult{}
-	f, err := os.Open(r.attemptPath(attempt, "state", "agent.state.jsonl"))
+// steps reads the steps of an attempt from its runner's state. It leaves out
+// the two steps of the runbook that only pick the entry.
+func (r run) steps(a Attempt) ([]StepResult, error) {
+	runner, err := r.engine.runnerOf(a)
 	if err != nil {
-		return list
+		return nil, err
 	}
-	defer f.Close()
-	lines := bufio.NewScanner(f)
-	lines.Buffer(nil, 1<<20)
-	for lines.Scan() {
-		var event struct{ Event, Step, Outcome string }
-		if json.Unmarshal(lines.Bytes(), &event) != nil || event.Step == "enter" || event.Step == "reenter" {
-			continue
-		}
-		switch event.Event {
-		case "step_started":
-			list = append(list, StepResult{Step: event.Step})
-		case "step_completed":
-			if n := len(list); n > 0 && list[n-1].Step == event.Step {
-				list[n-1].Outcome = event.Outcome
-			}
-		}
-	}
-	return list
+	steps, err := runner.steps(r.attemptPath(a.Number, "state"))
+	return slices.DeleteFunc(steps, func(s StepResult) bool { return s.Step == "enter" || s.Step == "reenter" }), err
 }
 
 func (r run) gate(name string) string {

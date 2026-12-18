@@ -1,11 +1,9 @@
 package engine
 
 import (
-	"bytes"
 	"context"
 	"errors"
 	"fmt"
-	"io"
 	"os"
 	"os/exec"
 	"os/signal"
@@ -23,7 +21,7 @@ import (
 //	setup.json          base commit, branch and check
 //	repo/               the workspace; it has no git remote
 //	handoff/  gates/    see pipeline/scripts/lib.sh
-//	attempts/<n>/       attempt.json, log, state/ (acp-runner's journal), result.json
+//	attempts/<n>/       attempt.json, log, state/ (the runner's own), result.json
 //	pruned.json         says that repo/ was removed; see Prune
 //	lock                held by the supervisor while it works
 type run struct {
@@ -50,8 +48,10 @@ func (r run) attempt() (Attempt, error) {
 	return a, readJSON(r.attemptPath(n, "attempt.json"), &a)
 }
 
+// newAttempt writes a new attempt, with the runner that will run it.
 func (r run) newAttempt(a Attempt) error {
 	a.StartedAt = time.Now().UTC().Truncate(time.Second)
+	a.Runner, a.StateFormat = newMark.backend, newMark.stateFormat
 	if err := os.MkdirAll(r.attemptPath(a.Number), 0o755); err != nil {
 		return err
 	}
@@ -190,7 +190,7 @@ func (r run) cancel(attempt int) error {
 // supervisor process calls it.
 func (e *Engine) Supervise(id string) error {
 	syscall.CloseOnExec(lockFD) // the agents must not keep the lock alive
-	runtime.LockOSThread()      // Pdeathsig below follows the thread, not the process
+	runtime.LockOSThread()      // the runner's Pdeathsig follows the thread, not the process
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, syscall.SIGINT)
 	defer stop()
 	r := e.run(id)
@@ -227,9 +227,15 @@ func (r run) work(ctx context.Context, a Attempt) (outcome, reason string) {
 		return SetupFailed, err.Error()
 	}
 
-	code, last := r.engine.acpRunner(ctx, os.Stdout, "deliver.yaml", r.repo(), r.attemptPath(a.Number, "state"), env)
-	switch code {
-	case 0:
+	runner, err := r.engine.runnerOf(a)
+	if err != nil {
+		return SetupFailed, err.Error()
+	}
+	end := runner.run(ctx, job{
+		runbook: "deliver.yaml", workspace: r.repo(), state: r.attemptPath(a.Number, "state"), env: env, log: os.Stdout,
+	})
+	switch end.kind {
+	case endDone:
 		switch {
 		case !a.Publish:
 			return Verified, ""
@@ -237,69 +243,25 @@ func (r run) work(ctx context.Context, a Attempt) (outcome, reason string) {
 			return Pushed, ""
 		}
 		return ReadyForHuman, ""
-	case 1:
+	case endFailed:
 		var stop struct{ Outcome, Reason string }
 		_ = readJSON(r.attemptPath(a.Number, "stop.json"), &stop)
 		// A step that an agent crashed in leaves the note of an earlier step.
 		step := ""
-		if steps := r.steps(a.Number); len(steps) > 0 {
+		if steps, _ := r.steps(a); len(steps) > 0 {
 			step = steps[len(steps)-1].Step
 		}
 		agentStep := step == "code" || step == "fix" || step == "review"
 		if stop.Outcome == "" || agentStep && stop.Outcome != NeedsInfo && stop.Outcome != AgentFailed {
-			return AgentFailed, fmt.Sprintf("step %s: %s", step, last)
+			return AgentFailed, fmt.Sprintf("step %s: %s", step, end.words)
 		}
 		return stop.Outcome, stop.Reason
-	case 2:
-		return Unknown, last
-	case 3:
+	case endUnknown:
+		return Unknown, end.words
+	case endChanged:
 		return PipelineChange, "the runbook or its inputs changed while this attempt was stopped, so it cannot continue where it was"
 	}
-	return stopped(last)
-}
-
-// acpRunner runs a runbook and returns the exit code with the runner's last
-// own words. Its exit codes are in acp-runner's README, under --state.
-func (e *Engine) acpRunner(ctx context.Context, log io.Writer, runbook, workspace, state string, env []string) (int, string) {
-	cmd := exec.CommandContext(ctx, filepath.Join(e.Pipeline, "node_modules", ".bin", "acp-runner"),
-		"run", runbook, "--cwd", workspace, "--state", state, "--trace", "off")
-	cmd.Dir = e.Pipeline // provider commands in the runbooks are relative to this
-	cmd.Env = env
-	tail := &tail{log: log}
-	cmd.Stdout, cmd.Stderr = tail, tail
-	cmd.Cancel = func() error { return cmd.Process.Signal(syscall.SIGTERM) }
-	cmd.WaitDelay = time.Minute
-	// If the supervisor is killed, acp-runner must not go on without it.
-	cmd.SysProcAttr = &syscall.SysProcAttr{Pdeathsig: syscall.SIGTERM}
-	err := cmd.Run()
-	if cmd.ProcessState == nil {
-		return 1, err.Error()
-	}
-	return cmd.ProcessState.ExitCode(), tail.lastWords()
-}
-
-// tail passes output on to the log and keeps the end of it.
-type tail struct {
-	log io.Writer
-	buf []byte
-}
-
-func (t *tail) Write(p []byte) (int, error) {
-	t.buf = append(t.buf, p...)
-	if extra := len(t.buf) - 16<<10; extra > 0 {
-		t.buf = append(t.buf[:0], t.buf[extra:]...)
-	}
-	return t.log.Write(p)
-}
-
-// lastWords returns what follows the last "[runner]" that is not routine.
-func (t *tail) lastWords() string {
-	for _, word := range []string{"failed: ", "stopped: ", "unknown: ", "refused state: ", ""} {
-		if i := bytes.LastIndex(t.buf, []byte("[runner] "+word)); i >= 0 {
-			return strings.TrimSpace(string(t.buf[i+len("[runner] "):]))
-		}
-	}
-	return strings.TrimSpace(string(t.buf))
+	return stopped(end.words)
 }
 
 func truncate(s string, limit int) string {

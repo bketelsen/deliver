@@ -26,6 +26,7 @@ Docs are split by the question they answer:
 - [0011 — Test the pipeline with fake agents in the gate](adr/0011-test-the-pipeline-with-fake-agents-in-the-gate.md)
 - [0012 — Remove workspaces but keep run records](adr/0012-remove-workspaces-but-keep-run-records.md)
 - [0013 — Define discovery results before running discoveries](adr/0013-define-discovery-results-before-running-discoveries.md)
+- [0014 — Put the runner behind an internal interface](adr/0014-put-the-runner-behind-an-internal-interface.md)
 
 ### Org-wide decisions
 
@@ -40,7 +41,7 @@ Docs are split by the question they answer:
 
 - [Product vision](design/vision.md) — intended users, experience and scope (draft)
 - [Delivery pipeline](design/delivery-pipeline.md) — the steps, the gates and what each part may do
-- [Run engine](design/run-engine.md) — runs, attempts, the supervisor and the workspace
+- [Run engine](design/run-engine.md) — runs, attempts, the supervisor, the runner and the workspace
 - [Agent-ready repository](design/agent-ready-repository.md) — how this repository is set up for agents
 
 ### Specs

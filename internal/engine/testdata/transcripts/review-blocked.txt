@@ -1,0 +1,133 @@
+$ deliver start --repo <tmp>/acme/widget.git --spec - --publish --check-timeout 1m --ci-timeout 1m
+exit 0
+{
+  "created": true,
+  "id": "<run>",
+  "key": "<key>",
+  "repo": "<tmp>/acme/widget.git",
+  "title": "feat: add ok",
+  "state": "running",
+  "step": "<racing>",
+  "next": [],
+  "publish": true,
+  "attempt": 1,
+  "steps": "<racing>",
+  "created_at": "<time>",
+  "started_at": "<time>",
+  "dir": "<tmp>/runs/<run>"
+}
+$ deliver wait <run>
+exit 0
+{
+  "id": "<run>",
+  "key": "<key>",
+  "repo": "<tmp>/acme/widget.git",
+  "title": "feat: add ok",
+  "state": "finished",
+  "step": "gate",
+  "outcome": "review-blocked",
+  "reason": "gate: the reviewer found blocking problems:\n- ok:1: wrong content",
+  "next": [
+    "revise"
+  ],
+  "publish": true,
+  "head": "<commit-1>",
+  "review": {
+    "verdict": "request-changes",
+    "summary": "fake review",
+    "findings": [
+      {
+        "severity": "blocking",
+        "file": "ok",
+        "line": 1,
+        "message": "wrong content"
+      }
+    ]
+  },
+  "attempt": 1,
+  "steps": [
+    {
+      "step": "baseline",
+      "outcome": "success"
+    },
+    {
+      "step": "code",
+      "outcome": "success"
+    },
+    {
+      "step": "verify",
+      "outcome": "success"
+    },
+    {
+      "step": "review",
+      "outcome": "success"
+    },
+    {
+      "step": "gate",
+      "outcome": "failure"
+    },
+    {
+      "step": "fix",
+      "outcome": "success"
+    },
+    {
+      "step": "verify",
+      "outcome": "success"
+    },
+    {
+      "step": "review",
+      "outcome": "success"
+    },
+    {
+      "step": "gate",
+      "outcome": "failure"
+    },
+    {
+      "step": "fix",
+      "outcome": "success"
+    },
+    {
+      "step": "verify",
+      "outcome": "success"
+    },
+    {
+      "step": "review",
+      "outcome": "success"
+    },
+    {
+      "step": "gate",
+      "outcome": "failure"
+    }
+  ],
+  "created_at": "<time>",
+  "started_at": "<time>",
+  "finished_at": "<time>",
+  "dir": "<tmp>/runs/<run>"
+}
+$ deliver logs <run>
+exit 0
+log: [runner] deliver cwd=<tmp>/runs/<run>/repo
+log: [runner] next: stay → baseline
+log: [runner] next: swap → code
+log: [runner] next: stay → verify
+log: [runner] next: swap → review
+log: [runner] next: stay → gate
+log: [runner] next: swap → fix
+log: [runner] next: stay → verify
+log: [runner] next: swap → review
+log: [runner] next: stay → gate
+log: [runner] next: swap → fix
+log: [runner] next: stay → verify
+log: [runner] next: swap → review
+log: [runner] next: stay → gate
+log: [runner] next: fail → end
+log: [runner] failed: stderr:
+log: deliver: review-blocked gate: the reviewer found blocking problems:
+== effects at the end
+agents: code review fix review fix review
+pushes:
+refs:
+  <commit-2> refs/heads/main
+commits:
+  <commit-2>  seed
+github:
