@@ -13,6 +13,15 @@
 
    Read `decision` first. `spec` is `null` if Claude turned the request down or has a question.
 
+   Or let Codex look for problems, read-only, and take the spec of a finding ([discover](specs/cli.md#discover)):
+
+   ```sh
+   bin/deliver discover --repo OWNER/REPO --focus "error handling" > discovery.json
+   jq '.findings[0].spec' discovery.json > spec.json
+   ```
+
+   Exit code 1 with `discovery-incomplete` means that the investigation did not finish: an empty list then does not mean that nothing is wrong.
+
 2. Start a dry run. It does everything except the pull request:
 
    ```sh

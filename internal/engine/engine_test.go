@@ -79,7 +79,7 @@ func newWorld(t *testing.T, scenario string) *world {
 		must(t, os.Symlink(filepath.Join(source, name), filepath.Join(pipeline, name)))
 	}
 	adapters := regexp.MustCompile(`node_modules/\.bin/(claude-agent|codex)-acp`)
-	for _, name := range []string{"deliver.yaml", "triage.yaml"} {
+	for _, name := range []string{"deliver.yaml", "triage.yaml", "discover.yaml"} {
 		data, err := os.ReadFile(filepath.Join(source, name))
 		must(t, err)
 		must(t, os.WriteFile(filepath.Join(pipeline, name), adapters.ReplaceAll(data, []byte(testdata+"/fake-agent.mjs")), 0o644))

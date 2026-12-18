@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-18",
+  "scope": "engine",
+  "correction": "A read-only investigation must enforce what it promises, not ask the prompt: no shell tool and no project instructions for the agent, reads only through tools over one commit, no clone in a folder the sandbox can write, no hard links to a local source before chmod, a write probe with exclusive create and a random name, and no repository URL with credentials.",
+  "evidence": "deliver run deliver-3ae3d9a27f, gate review of internal/engine/discover.go (deliver discover)",
+  "promoted_to": "internal/engine/discover_test.go"
+}

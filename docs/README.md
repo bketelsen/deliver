@@ -27,6 +27,7 @@ Docs are split by the question they answer:
 - [0012 — Remove workspaces but keep run records](adr/0012-remove-workspaces-but-keep-run-records.md)
 - [0013 — Define discovery results before running discoveries](adr/0013-define-discovery-results-before-running-discoveries.md)
 - [0014 — Put the runner behind an internal interface](adr/0014-put-the-runner-behind-an-internal-interface.md)
+- [0015 — Run discoveries read-only with sandboxed Codex](adr/0015-run-discoveries-read-only-with-sandboxed-codex.md)
 
 ### Org-wide decisions
 

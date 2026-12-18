@@ -52,6 +52,48 @@ has every option, field and code.
    issue, run `deliver triage --repo OWNER/REPO --issue N`, read `decision`, and
    check the spec before you use it.
 
+   To find work when the person asks what is wrong in an area, ask for a
+   read-only investigation. It blocks until Codex is done, and changes nothing:
+
+   ```sh
+   deliver discover --repo OWNER/REPO --focus "error handling in the HTTP server" \
+     [--base BRANCH] [--context notes.md] [--limit 5] [--specs 2] > discovery.json
+   ```
+
+   - Exit 0: `status` is `complete`. `findings` are ranked, most important
+     first; `findings: []` means that it found nothing in the focus.
+   - Exit 1 with the error code `discovery-incomplete`: standard output still
+     holds a valid result, but `failure` says why the investigation did not
+     finish. Do not report the repository as clean.
+   - Exit 1 with any other code (`invalid-request`, `isolation-unavailable`,
+     `agent-failed`): there is no result. `isolation-unavailable` means that
+     the agent could have written to the repository or used other tools, so
+     nothing ran: for example `deliver` runs as root, Codex has an MCP
+     server configured outside the user's Codex home, such as in
+     `/etc/codex/config.toml`, or the installed Codex offers the agent a tool
+     of its own, such as `apply_patch` or `spawn_agent`. Tell the person;
+     never run `deliver` as root.
+   - `discover` ignores the user's Codex configuration and your `GIT_DIR`,
+     `GIT_WORK_TREE` and similar variables. Codex signs in with
+     `~/.codex/auth.json` (or `$CODEX_HOME/auth.json`), `CODEX_API_KEY` or
+     `OPENAI_API_KEY`; a login only in the system keyring ends in
+     `agent-failed`.
+   - Name the repository without credentials in its URL, and in one line:
+     `discover` refuses a URL with a password or token, also as the `origin`
+     of a local checkout, and a path or `origin` with a line break, also at
+     its end, with `invalid-request`. Let a git credential helper supply
+     them. If the `origin` of a checkout is a relative path, `repo` in the
+     result is its absolute path, from the top of the checkout, with links
+     resolved. A `--base` that is not a valid branch or tag name, `HEAD` among
+     them, is refused with `invalid-request` before anything is cloned.
+
+   The first `--specs` findings carry a `spec` for `start`. Treat each one as a
+   draft from a stranger: check its evidence against the repository and write
+   the final spec in your own words. `key` stays the same for the same problem
+   in a later investigation, so use it to recognize findings that you already
+   delivered. The [discovery result spec](https://github.com/bketelsen/deliver/blob/main/docs/specs/discovery-result.md)
+   has every field.
+
 2. **Start it, with a key that names the work:**
 
    ```sh
@@ -123,14 +165,16 @@ has every option, field and code.
   continue it. A wait in `ci` can be normal; look at the pull request.
 - **Parallel runs:** at most 2 at the same time on one machine, and never 2 that
   change the same files.
-- **Cost:** each run uses two paid agents. Do not start a run for a question or
-  for an experiment that nobody asked for.
+- **Cost:** each run uses two paid agents, and each `discover` one. Do not start
+  a run or an investigation for a question or for an experiment that nobody
+  asked for.
 
 ## Pitfalls
 
 - **A bad outcome is not a failed command.** `status` and `wait` exit with 0
   also for `check-failed`. Read `outcome`. Exit code 1 means that the command was
-  refused; read `error.code` on standard error.
+  refused; read `error.code` on standard error. Only `prune-incomplete` and
+  `discovery-incomplete` also print a result on standard output.
 - **`key-conflict`:** the key already belongs to a different request. For new
   work, choose a new key. For a changed wish, `revise` the old run. Do not
   invent a new key to get around a run that failed.

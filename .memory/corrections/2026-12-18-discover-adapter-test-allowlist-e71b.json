@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-18",
+  "scope": "engine",
+  "correction": "A test that starts a real ACP adapter builds the adapter's environment from an allowlist (PATH, temporary homes, fixture values), never from the test's own environment, and checks at the adapter that synthetic parent credentials (OPENAI_API_KEY, CODEX_ACCESS_TOKEN, DEFAULT_AUTH_REQUEST and more) are absent. A check that a server is the snapshot server compares the whole numbered read_file answer, as exactly one text block, not a substring.",
+  "evidence": "deliver run deliver-3ae3d9a27f, seventh gate review of internal/engine/discover_test.go (TestDiscoverAdapterHasOnlyTheRunner, snapshotRunner)",
+  "promoted_to": "internal/engine/discover_test.go TestDiscoverAdapterHasOnlyTheRunner and TestSnapshotRunnerCheck"
+}

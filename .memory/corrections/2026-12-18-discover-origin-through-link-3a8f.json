@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-18",
+  "scope": "engine",
+  "correction": "filepath.Join and filepath.Abs clean a path lexically, so link/.. disappears before the file system follows link and the path names another folder than the one git opens. A path that git or the system will open is joined without cleaning and its links resolved with filepath.EvalSymlinks.",
+  "evidence": "deliver run deliver-3ae3d9a27f, gate review of internal/engine/discover.go (discoverOrigin, link/../source origin)",
+  "promoted_to": "cmd/deliver/main_test.go (TestDiscoverOriginThroughLink), internal/engine/discover_test.go (TestDiscoverOrigin)"
+}
