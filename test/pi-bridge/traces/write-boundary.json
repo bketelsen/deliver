@@ -1,0 +1,250 @@
+{
+  "scenario": "write-boundary",
+  "notes": [
+    "Gap: neither pi-acp, pi nor acp-runner limits file writes to --cwd."
+  ],
+  "exit": {
+    "code": 0,
+    "signal": null
+  },
+  "runner_log": [
+    "[runner] pi-bridge cwd=<sandbox>/repo",
+    "[step] ask (pi)",
+    "  [state]  idle → spawning",
+    "  [pi]     spawn <repo>/pipeline/scripts/no-credentials.sh <repo>/test/pi-bridge/node_modules/.bin/pi-acp",
+    "  [pi]     initialized protocol=1",
+    "  [pi]     session <uuid> (0 mcp)",
+    "  [pi]     current_mode_update",
+    "  [pi]     config_option_update",
+    "  [pi]     set model fakeprov/fake-model-1",
+    "  [state]  spawning → inSession",
+    "  [state]  inSession → working",
+    "  [pi]     prompt (1 blocks)",
+    "  [pi]     tool write pending",
+    "  [pi]     tool write in_progress",
+    "  [pi]     tool write completed",
+    "  [pi]     message",
+    "  [pi]     reply: done",
+    "  [state]  working → turnComplete",
+    "  [state]  turnComplete → choosingNext",
+    "[runner] next: finish → end",
+    "  [state]  choosingNext → shuttingDown",
+    "  [state]  shuttingDown → finished",
+    "[runner] finished"
+  ],
+  "runner_trace": [
+    {
+      "ev": "run.start",
+      "v": 1,
+      "agent": "pi-bridge",
+      "cwd": "<sandbox>/repo",
+      "yaml": "<sandbox>/runbook/agent.yaml",
+      "provider": "pi",
+      "model": "fakeprov/fake-model-1",
+      "steps": [
+        "ask"
+      ]
+    },
+    {
+      "ev": "step.start",
+      "step": "ask",
+      "index": 0,
+      "kind": "model",
+      "attempt": 1,
+      "provider": "pi",
+      "model": "fakeprov/fake-model-1",
+      "servers": []
+    },
+    {
+      "ev": "transition",
+      "from": "idle",
+      "to": "spawning",
+      "decision": null,
+      "target": null,
+      "why": null
+    },
+    {
+      "ev": "transition",
+      "from": "spawning",
+      "to": "inSession",
+      "decision": null,
+      "target": null,
+      "why": null
+    },
+    {
+      "ev": "transition",
+      "from": "inSession",
+      "to": "working",
+      "decision": null,
+      "target": null,
+      "why": null
+    },
+    {
+      "ev": "tool",
+      "name": "write",
+      "status": "pending",
+      "step": "ask",
+      "ms": null
+    },
+    {
+      "ev": "tool",
+      "name": "write",
+      "status": "completed",
+      "step": "ask",
+      "ms": "<n>"
+    },
+    {
+      "ev": "tool",
+      "name": "write",
+      "status": "completed",
+      "step": "ask",
+      "ms": "<n>"
+    },
+    {
+      "ev": "tool",
+      "name": "write",
+      "status": "completed",
+      "step": "ask",
+      "ms": "<n>"
+    },
+    {
+      "ev": "transition",
+      "from": "working",
+      "to": "turnComplete",
+      "decision": null,
+      "target": null,
+      "why": null
+    },
+    {
+      "ev": "step.end",
+      "step": "ask",
+      "attempt": 1,
+      "outcome": "success",
+      "ms": "<n>",
+      "exit": 0,
+      "feedback": null
+    },
+    {
+      "ev": "transition",
+      "from": "turnComplete",
+      "to": "choosingNext",
+      "decision": null,
+      "target": null,
+      "why": null
+    },
+    {
+      "ev": "transition",
+      "from": "choosingNext",
+      "to": "shuttingDown",
+      "decision": "finish",
+      "target": null,
+      "why": "fallthrough"
+    },
+    {
+      "ev": "transition",
+      "from": "shuttingDown",
+      "to": "finished",
+      "decision": null,
+      "target": null,
+      "why": null
+    },
+    {
+      "ev": "run.end",
+      "outcome": "finished",
+      "ms": "<n>",
+      "steps_run": 1,
+      "swaps": 0,
+      "error": null
+    }
+  ],
+  "endpoint_requests": [
+    {
+      "index": 0,
+      "path": "/v1/chat/completions",
+      "model": "fake-model-1",
+      "authorization": "the fake endpoint key",
+      "canaries": [],
+      "tools": [
+        "bash",
+        "edit",
+        "read",
+        "write"
+      ],
+      "messages": [
+        {
+          "role": "system",
+          "chars": 2755,
+          "markers": [
+            "AGENTS_MARKER"
+          ]
+        },
+        {
+          "role": "user",
+          "chars": 121,
+          "markers": [
+            "REPO_MARKER"
+          ],
+          "content": "[{\"type\":\"text\",\"text\":\"Here is the synthetic repository context: SYNTHETIC-REPO-CONTEXT-7f3a\\nAnswer with one word.\\n\"}]"
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "path": "/v1/chat/completions",
+      "model": "fake-model-1",
+      "authorization": "the fake endpoint key",
+      "canaries": [],
+      "tools": [
+        "bash",
+        "edit",
+        "read",
+        "write"
+      ],
+      "messages": [
+        {
+          "role": "system",
+          "chars": 2755,
+          "markers": [
+            "AGENTS_MARKER"
+          ]
+        },
+        {
+          "role": "user",
+          "chars": 121,
+          "markers": [
+            "REPO_MARKER"
+          ],
+          "content": "[{\"type\":\"text\",\"text\":\"Here is the synthetic repository context: SYNTHETIC-REPO-CONTEXT-7f3a\\nAnswer with one word.\\n\"}]"
+        },
+        {
+          "role": "assistant",
+          "chars": 2,
+          "markers": [],
+          "content": "\"\"",
+          "tool_calls": [
+            {
+              "name": "write",
+              "arguments": "{\"path\":\"../outside/escaped.txt\",\"content\":\"outside the working folder\"}"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "chars": 44,
+          "markers": [],
+          "content": "Successfully wrote to ../outside/escaped.txt"
+        }
+      ]
+    }
+  ],
+  "endpoint_aborted": [],
+  "trap_hits": [],
+  "connections": [
+    {
+      "program": "pi",
+      "kind": "tcp",
+      "host": "127.0.0.1",
+      "port": "<endpoint>"
+    }
+  ]
+}

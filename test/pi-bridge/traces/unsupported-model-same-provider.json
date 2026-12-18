@@ -1,0 +1,105 @@
+{
+  "scenario": "unsupported-model-same-provider",
+  "notes": [
+    "acp-runner --state exits 75 (resumable) for a model the agent refuses."
+  ],
+  "exit": {
+    "code": 75,
+    "signal": null
+  },
+  "runner_log": [
+    "[runner] pi-bridge cwd=<sandbox>/repo",
+    "[step] ask (pi)",
+    "  [state]  idle → spawning",
+    "  [pi]     spawn <repo>/pipeline/scripts/no-credentials.sh <repo>/test/pi-bridge/node_modules/.bin/pi-acp",
+    "  [pi]     initialized protocol=1",
+    "  [pi]     session <uuid> (0 mcp)",
+    "  [pi]     stderr Error handling request {",
+    "  [pi]     stderr jsonrpc: '2.0',",
+    "  [pi]     stderr id: 2,",
+    "  [pi]     stderr method: 'session/set_config_option',",
+    "  [pi]     stderr params: {",
+    "  [pi]     stderr sessionId: '<uuid>',",
+    "  [pi]     stderr configId: 'model',",
+    "  [pi]     stderr value: 'fakeprov/not-offered'",
+    "  [pi]     stderr }",
+    "  [pi]     stderr } {",
+    "  [pi]     stderr code: -32603,",
+    "  [pi]     stderr message: 'Internal error',",
+    "  [pi]     stderr data: {",
+    "  [pi]     stderr details: 'pi set_model failed: Model not found: fakeprov/not-offered'",
+    "  [pi]     stderr }",
+    "  [state]  spawning → shuttingDown",
+    "  [state]  shuttingDown → stopped",
+    "[runner] stopped: cannot set model \"fakeprov/not-offered\": Internal error"
+  ],
+  "runner_trace": [
+    {
+      "ev": "run.start",
+      "v": 1,
+      "agent": "pi-bridge",
+      "cwd": "<sandbox>/repo",
+      "yaml": "<sandbox>/runbook/agent.yaml",
+      "provider": "pi",
+      "model": "fakeprov/not-offered",
+      "steps": [
+        "ask"
+      ]
+    },
+    {
+      "ev": "step.start",
+      "step": "ask",
+      "index": 0,
+      "kind": "model",
+      "attempt": 1,
+      "provider": "pi",
+      "model": "fakeprov/not-offered",
+      "servers": []
+    },
+    {
+      "ev": "transition",
+      "from": "idle",
+      "to": "spawning",
+      "decision": null,
+      "target": null,
+      "why": null
+    },
+    {
+      "ev": "transition",
+      "from": "spawning",
+      "to": "shuttingDown",
+      "decision": null,
+      "target": null,
+      "why": null
+    },
+    {
+      "ev": "transition",
+      "from": "shuttingDown",
+      "to": "stopped",
+      "decision": null,
+      "target": null,
+      "why": null
+    },
+    {
+      "ev": "step.end",
+      "step": "ask",
+      "attempt": 1,
+      "outcome": "failure",
+      "ms": "<n>",
+      "exit": null,
+      "feedback": "cannot set model \"fakeprov/not-offered\": Internal error"
+    },
+    {
+      "ev": "run.end",
+      "outcome": "failed",
+      "ms": "<n>",
+      "steps_run": 1,
+      "swaps": 0,
+      "error": "cannot set model \"fakeprov/not-offered\": Internal error"
+    }
+  ],
+  "endpoint_requests": [],
+  "endpoint_aborted": [],
+  "trap_hits": [],
+  "connections": []
+}
