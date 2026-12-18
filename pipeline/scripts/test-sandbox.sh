@@ -38,4 +38,35 @@ expect written "$dir/handoff/allowed" "handoff folder"
 expect absent "$dir/repo/repo-write" "repository"
 expect absent "$outside" "home folder"
 expect absent "/tmp/deliver-net-$$" "network"
+
+# deliver discover: the real Codex, started as codex-discover.sh starts it in
+# an empty folder, must offer no shell and take nothing from a project above
+# it, even a trusted one, as codex-acp trusts its folder, and no tool of
+# Codex's own, such as apply_patch or spawn_agent. This renders the prompt
+# only; it sends nothing to a model. TestDiscoverSessionLoadsNoProject and
+# TestDiscoverToolsAreOnlyMCP check the same offline with a fresh CODEX_HOME,
+# and TestDiscoverProfileWrites the writes that its sandbox allows.
+mkdir -p "$dir/.codex" "$dir/.agents/skills/probe" "$dir/session" "$dir/scratch"
+export DISCOVER_SCRATCH=$dir/scratch DISCOVER_MODELS=$dir/models.json
+"$pipeline/scripts/discover-models.sh" "$DISCOVER_MODELS"
+discover_model=$(sed -n '/^  codex:/,/model:/s/.*model: //p' "$pipeline/discover.yaml")
+echo "INJECTED-BY-REPOSITORY" >"$dir/AGENTS.md"
+echo 'developer_instructions = "INJECTED-BY-REPOSITORY"' >"$dir/.codex/config.toml"
+printf -- '---\nname: injected-by-repository\ndescription: x\n---\nx\n' >"$dir/.agents/skills/probe/SKILL.md"
+trust="projects={\"$dir\"={trust_level=\"trusted\"},\"$dir/session\"={trust_level=\"trusted\"}}"
+if (cd "$dir/session" && "$pipeline/scripts/codex-discover.sh" -m "$discover_model" -c "$trust" debug prompt-input probe) >"$dir/prompt.json" 2>"$dir/prompt.err"; then
+  if grep -q '"exec_command"\|"shell"\|`exec_command`' "$dir/prompt.json"; then
+    echo "FAIL  discover: Codex has a shell tool"; status=1
+  else echo "ok    discover: no shell tool"; fi
+  if grep -qi injected-by-repository "$dir/prompt.json"; then
+    echo "FAIL  discover: Codex loads instructions, configuration or skills of a project"; status=1
+  else echo "ok    discover: nothing from a project"; fi
+  # The tools, with the descriptions that list nested ones; not the
+  # instructions of the model, which may name tools it does not have.
+  if jq -c '.[] | select(.type != "message")' "$dir/prompt.json" | grep -q 'apply_patch\|spawn_agent\|tool_search\|"exec"'; then
+    echo "FAIL  discover: Codex has tools of its own"; status=1
+  else echo "ok    discover: no tools of Codex's own"; fi
+else
+  cat "$dir/prompt.err"; echo "FAIL  discover: Codex does not start with the flags of codex-discover.sh"; status=1
+fi
 exit "$status"

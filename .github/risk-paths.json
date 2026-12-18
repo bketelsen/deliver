@@ -63,6 +63,11 @@
       "why": "secrets and credentials: what keeps the agents away from logins, files and the network"
     },
     {
+      "glob": "pipeline/scripts/{codex-discover.sh,discover-models.sh,snapshot-mcp.mjs}",
+      "level": "L1",
+      "why": "secrets and credentials: what keeps the discovery agent from a shell and the other tools of Codex, from the repository's instructions and from files outside one commit"
+    },
+    {
       "glob": "pipeline/scripts/publish.sh",
       "level": "L1",
       "why": "publication: the only step that pushes, and the check of both gates before it"
@@ -91,6 +96,11 @@
       "glob": "internal/engine/workspace.go",
       "level": "L1",
       "why": "secrets and credentials: the environment of the agents and the protected files"
+    },
+    {
+      "glob": "internal/engine/discover.go",
+      "level": "L1",
+      "why": "secrets and credentials: what keeps the discovery agent from writing to the repository, and the removal of its folder"
     },
     {
       "glob": "internal/engine/github.go",

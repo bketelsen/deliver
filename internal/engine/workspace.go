@@ -36,6 +36,18 @@ var (
 // GitHub that is always HTTPS, because then gh, and so GH_TOKEN, supplies the
 // identity, with no SSH key.
 func canonicalRepo(repo string) (string, error) {
+	repo, err := resolveRepo(repo)
+	if err != nil {
+		return "", err
+	}
+	return githubClone(repo), nil
+}
+
+// resolveRepo turns a local checkout into the URL of its origin, or its
+// absolute path if it has none, and owner/name into a GitHub URL. Other
+// names stay as they are. discover resolves a repository more strictly, with
+// discoverOrigin.
+func resolveRepo(repo string) (string, error) {
 	if info, err := os.Stat(repo); err == nil && info.IsDir() {
 		if origin, err := exec.Command("git", "-C", repo, "remote", "get-url", "origin").Output(); err == nil {
 			repo = strings.TrimSpace(string(origin))
@@ -45,10 +57,16 @@ func canonicalRepo(repo string) (string, error) {
 	} else if shortRepo.MatchString(repo) {
 		repo = "https://github.com/" + repo + ".git"
 	}
-	if m := githubRepo.FindStringSubmatch(repo); m != nil {
-		repo = "https://github.com/" + m[1] + "/" + m[2] + ".git"
-	}
 	return repo, nil
+}
+
+// githubClone is the HTTPS clone URL of a GitHub repository, without any
+// user, and every other URL as it is.
+func githubClone(repo string) string {
+	if m := githubRepo.FindStringSubmatch(repo); m != nil {
+		return "https://github.com/" + m[1] + "/" + m[2] + ".git"
+	}
+	return repo
 }
 
 func githubName(repo string) string {
@@ -276,8 +294,14 @@ func (r run) git(ctx context.Context, args ...string) (string, error) {
 // output runs a command and returns its trimmed standard output. The error
 // holds what the command wrote to standard error.
 func output(ctx context.Context, dir, name string, args ...string) (string, error) {
+	return outputIn(ctx, nil, dir, name, args...)
+}
+
+// outputIn is output with the command in the environment env, or in the
+// environment of this process if env is nil.
+func outputIn(ctx context.Context, env []string, dir, name string, args ...string) (string, error) {
 	cmd := exec.CommandContext(ctx, name, args...)
-	cmd.Dir = dir
+	cmd.Dir, cmd.Env = dir, env
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	if err := cmd.Run(); err != nil {
@@ -322,14 +346,7 @@ var claudeSession = []string{
 }
 
 func (e *Engine) env(ctx context.Context, workspace, handoff string, extra map[string]string) ([]string, error) {
-	env := map[string]string{}
-	for _, pair := range os.Environ() {
-		name, value, _ := strings.Cut(pair, "=")
-		env[name] = value
-	}
-	for _, name := range claudeSession {
-		delete(env, name)
-	}
+	env := callerEnv()
 	// mise does not trust a fresh clone. Trust this one, for this run only.
 	env["MISE_TRUSTED_CONFIG_PATHS"] = workspace
 	// Use the tool versions that the workspace pins. mise's shims are not enough:
@@ -351,15 +368,38 @@ func (e *Engine) env(ctx context.Context, workspace, handoff string, extra map[s
 			}
 		}
 	}
-	// Codex reviews inside a sandbox; see scripts/codex-reviewer.sh.
-	env["CODEX_PATH"] = filepath.Join(e.Pipeline, "scripts", "codex-reviewer.sh")
+	return e.agentEnv(env, handoff, extra), nil
+}
+
+// callerEnv is the environment of this process, without the variables of a
+// Claude Code session.
+func callerEnv() map[string]string {
+	env := map[string]string{}
+	for _, pair := range os.Environ() {
+		name, value, _ := strings.Cut(pair, "=")
+		env[name] = value
+	}
+	for _, name := range claudeSession {
+		delete(env, name)
+	}
+	return env
+}
+
+// agentEnv adds what every runbook needs to env.
+func (e *Engine) agentEnv(env map[string]string, handoff string, extra map[string]string) []string {
+	// Codex works inside a sandbox; see scripts/codex-reviewer.sh.
+	env["CODEX_PATH"] = filepath.Join(e.Pipeline, "scripts", codexSandbox)
 	env["INITIAL_AGENT_MODE"] = "permission-profile:pipeline-review"
 	env["HANDOFF"] = handoff
 	for name, value := range extra {
 		env[name] = value
 	}
-	return join(env), nil
+	return join(env)
 }
+
+// codexSandbox is the script in pipeline/scripts that starts Codex in its
+// sandbox.
+const codexSandbox = "codex-reviewer.sh"
 
 func join(env map[string]string) []string {
 	list := make([]string, 0, len(env))

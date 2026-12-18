@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-18",
+  "scope": "engine",
+  "correction": "An investigation of an untrusted repository must not start the agent in the clone, where a trusted project brings its configuration and skills; must clone without a checkout or hooks, since the caller's core.hooksPath can point into the repository; and must give back only the owner's permissions when it removes its private folder.",
+  "evidence": "deliver run deliver-3ae3d9a27f, second gate review of internal/engine/discover.go (deliver discover)",
+  "promoted_to": "docs/adr/0015-run-discoveries-read-only-with-sandboxed-codex.md"
+}

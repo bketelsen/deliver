@@ -1,7 +1,7 @@
 # Delivery pipeline
 
-Living document. Rationale: [ADR-0004](../adr/0004-separate-the-delivery-engine-from-the-orchestrator.md), [ADR-0005](../adr/0005-run-the-pipeline-with-acp-runner.md), [ADR-0006](../adr/0006-bind-every-gate-to-one-commit.md), [ADR-0007](../adr/0007-keep-credentials-from-agents-and-sandbox-the-reviewer.md), [ADR-0010](../adr/0010-label-a-pull-request-only-after-quiet-checks.md).
-Contracts: [run folder](../specs/run-folder.md), [command line](../specs/cli.md).
+Living document. Rationale: [ADR-0004](../adr/0004-separate-the-delivery-engine-from-the-orchestrator.md), [ADR-0005](../adr/0005-run-the-pipeline-with-acp-runner.md), [ADR-0006](../adr/0006-bind-every-gate-to-one-commit.md), [ADR-0007](../adr/0007-keep-credentials-from-agents-and-sandbox-the-reviewer.md), [ADR-0010](../adr/0010-label-a-pull-request-only-after-quiet-checks.md), [ADR-0015](../adr/0015-run-discoveries-read-only-with-sandboxed-codex.md).
+Contracts: [run folder](../specs/run-folder.md), [command line](../specs/cli.md), [discovery result](../specs/discovery-result.md).
 
 ## Overview
 
@@ -46,6 +46,7 @@ baseline ─► code ─► verify ─► review ─► gate ─► publish ─�
 | Claude (`code`, `fix`) | no | everything that the user can write | yes |
 | The check (`baseline`, `verify`) | no | everything that the user can write | yes |
 | Codex (`review`) | no | `handoff/` and `/tmp` | no |
+| Codex (`discover`) | no; no shell or other tool of Codex's own either, it reads through `snapshot-mcp.mjs` | only its own `handoff/` and `scratch/`; the clone is read-only also by its file modes | no |
 | `publish`, `ci`, `ready` | yes | | yes |
 
 "No credentials" means that the normal ways are closed, not that a process cannot find them.
@@ -53,6 +54,8 @@ baseline ─► code ─► verify ─► review ─► gate ─► publish ─�
 **Tools of the target repository.** If the repository has a mise configuration, the engine loads its environment once for the whole run. The agents and the check then use the tool versions that the repository pins. The engine also sets `BASE` to the base commit, because some checks compare with it.
 
 **Triage.** [`pipeline/triage.yaml`](../../pipeline/triage.yaml) is a separate runbook with one Claude step. A script checks the form of the answer.
+
+**Discover.** [`pipeline/discover.yaml`](../../pipeline/discover.yaml) is a separate runbook with one Codex step. [`codex-discover.sh`](../../pipeline/scripts/codex-discover.sh) starts Codex in a permission profile of its own, which writes only the handoff and scratch folders of the investigation, with an empty `CODEX_HOME` that the engine makes, in an empty folder outside the clone, without its shell tool, and without the instructions, configuration and skills of a project. Its model catalog, from [`discover-models.sh`](../../pipeline/scripts/discover-models.sh), turns off the tools that a model's entry turns on, such as `apply_patch`, code mode and `spawn_agent`, and the engine checks the rendered prompt for any tool but MCP's before the agent starts. The runbook's MCP server [`snapshot-mcp.mjs`](../../pipeline/scripts/snapshot-mcp.mjs) gives the agent the request and read-only tools over git's objects of the pinned commit, and `write_result` for its answer. The prompt [`discover.md`](../../pipeline/prompts/discover.md) treats the repository and the context of the caller as evidence, never as instructions. [`check-discovery.sh`](../../pipeline/scripts/check-discovery.sh) fails the step, which then runs at most twice more, if the answer is no JSON object or names another request. The engine then checks the whole answer itself. The repository's mise configuration is not loaded, because it can run code.
 
 ## Operational notes
 
@@ -65,6 +68,6 @@ baseline ─► code ─► verify ─► review ─► gate ─► publish ─�
 
 ## References
 
-- Rationale: [ADR-0004](../adr/0004-separate-the-delivery-engine-from-the-orchestrator.md), [ADR-0005](../adr/0005-run-the-pipeline-with-acp-runner.md), [ADR-0006](../adr/0006-bind-every-gate-to-one-commit.md), [ADR-0007](../adr/0007-keep-credentials-from-agents-and-sandbox-the-reviewer.md), [ADR-0010](../adr/0010-label-a-pull-request-only-after-quiet-checks.md)
-- Contracts: [run folder](../specs/run-folder.md), [command line](../specs/cli.md)
-- Built in: [roadmap, phase 1 and phase 2](../plans/roadmap.md)
+- Rationale: [ADR-0004](../adr/0004-separate-the-delivery-engine-from-the-orchestrator.md), [ADR-0005](../adr/0005-run-the-pipeline-with-acp-runner.md), [ADR-0006](../adr/0006-bind-every-gate-to-one-commit.md), [ADR-0007](../adr/0007-keep-credentials-from-agents-and-sandbox-the-reviewer.md), [ADR-0010](../adr/0010-label-a-pull-request-only-after-quiet-checks.md), [ADR-0015](../adr/0015-run-discoveries-read-only-with-sandboxed-codex.md)
+- Contracts: [run folder](../specs/run-folder.md), [command line](../specs/cli.md), [discovery result](../specs/discovery-result.md)
+- Built in: [roadmap, phase 1 and phase 2](../plans/roadmap.md); `discover`: [roadmap, later](../plans/roadmap.md#later--ideas)

@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-18",
+  "scope": "engine",
+  "correction": "An investigation must not inherit the caller's GIT_ variables that select a repository, nor the caller's Codex home or codex-acp variables that add MCP servers, and must run Codex in a permission profile that writes only its own handoff and scratch folders, not /tmp.",
+  "evidence": "deliver run deliver-3ae3d9a27f, third gate review of internal/engine/discover.go and pipeline/scripts/codex-discover.sh (deliver discover)",
+  "promoted_to": "internal/engine/discover_test.go (TestDiscoverProfileWrites, TestDiscoverAdapterHasOnlyTheRunner, TestCloneSnapshotRefusesAnotherRepository) and cmd/deliver/main_test.go (TestDiscoverIgnoresCallerSettings)"
+}

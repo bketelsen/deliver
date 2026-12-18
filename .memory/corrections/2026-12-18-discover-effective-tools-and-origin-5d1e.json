@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-18",
+  "scope": "engine",
+  "correction": "Check what the agent can really use, not what the configuration seems to allow: a model entry in the Codex catalog turns on apply_patch, code mode, tool_search and agent tools that no flag removes, so render the prompt and refuse any tool but MCP. Resolve a relative local origin from the checkout, and remove only git's own newline before checking it for line breaks.",
+  "evidence": "deliver run deliver-3ae3d9a27f, gate review of internal/engine/discover.go, internal/engine/workspace.go and pipeline/scripts/codex-discover.sh (deliver discover)",
+  "promoted_to": "internal/engine/discover_test.go"
+}

@@ -5,8 +5,9 @@ repository at one commit. A producer writes it as one JSON object. An
 orchestrator reads it to decide what to deliver, and passes the spec of a
 finding to [`deliver start`](cli.md). The Go type is `Discovery` in
 [`internal/engine/discovery.go`](../../internal/engine/discovery.go);
-`ParseDiscovery` reads and checks a result. No command of `deliver` produces
-or reads it yet.
+`ParseDiscovery` reads and checks a result.
+[`deliver discover`](cli.md#discover) produces it, and accepts an answer of
+its agent only if `ParseDiscovery` accepts it.
 
 ## Interface
 
@@ -80,6 +81,6 @@ More examples, each valid:
 
 ## References
 
-- Rationale: [ADR-0013](../adr/0013-define-discovery-results-before-running-discoveries.md), [ADR-0004](../adr/0004-separate-the-delivery-engine-from-the-orchestrator.md)
-- Context: [design: run engine](../design/run-engine.md)
+- Rationale: [ADR-0013](../adr/0013-define-discovery-results-before-running-discoveries.md), [ADR-0015](../adr/0015-run-discoveries-read-only-with-sandboxed-codex.md), [ADR-0004](../adr/0004-separate-the-delivery-engine-from-the-orchestrator.md)
+- Context: [design: run engine](../design/run-engine.md), [command line: discover](cli.md#discover)
 - Built in: [roadmap, later](../plans/roadmap.md#later--ideas)

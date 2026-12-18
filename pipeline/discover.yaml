@@ -1,0 +1,30 @@
+name: discover
+description: Codex investigates one commit of one repository, read-only, and ranks what it finds
+# `deliver discover` runs this in an empty folder beside a clone that nobody
+# can write, without a checkout and without a remote. Codex starts through
+# scripts/codex-discover.sh: a sandbox of its own (no network, writes only
+# to the handoff and scratch folders of this discover), no shell, nothing of
+# a project, and a Codex home without MCP servers. It reads the commit only
+# through the snapshot server and writes its answer with write_result. The
+# engine checks the result itself with ParseDiscovery; the script only gives
+# the agent a second chance at an answer of the wrong form.
+
+providers:
+  codex:
+    command: scripts/no-credentials.sh
+    args: [node_modules/.bin/codex-acp]
+    model: gpt-6.3-astra
+
+mcpServers:
+  snapshot:
+    command: scripts/no-credentials.sh
+    args: [scripts/snapshot-mcp.mjs]
+
+steps:
+  - id: discover
+    provider: codex
+    mcpServers:
+      snapshot: { allow: [read_request, list_files, read_file, search, log, write_result] }
+    do: { file: prompts/discover.md }
+    run: { command: scripts/check-discovery.sh }
+    retry: { maxAttempts: 2, fallback: FAIL }

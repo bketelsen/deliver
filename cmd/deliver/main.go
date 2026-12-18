@@ -33,6 +33,8 @@ const usage = `usage: deliver <command> [options]
   prune   [--older-than 7d] [--dry-run]               remove the workspaces that nobody needs any more
   triage  --repo <repo> (--request <file|-> | --issue <n>)
                                                       ask Claude to write a spec
+  discover --repo <repo> --focus <text> [--base <branch>] [--context <file|->]
+           [--limit 5] [--specs 2]                    ask Codex, read-only, for ranked problems
 
 Use "deliver <command> -h" for all options of a command. "-" is standard input.
 Runs are in $DELIVER_RUNS (default: runs/ next to bin/), and the pipeline is in
@@ -70,6 +72,8 @@ func run(args []string) error {
 		return start(e, flags, args)
 	case "triage":
 		return triage(e, flags, args)
+	case "discover":
+		return discover(e, flags, args)
 	case "list":
 		if err := parse(flags, args, 0); err != nil {
 			return err
@@ -207,6 +211,40 @@ func triage(e *engine.Engine, flags *flag.FlagSet, args []string) error {
 	defer stop()
 	result, err := e.Triage(ctx, os.Stderr, *repo, *base, text, *issue)
 	return show(result, err)
+}
+
+func discover(e *engine.Engine, flags *flag.FlagSet, args []string) error {
+	var req engine.DiscoverRequest
+	flags.StringVar(&req.Repo, "repo", "", "owner/name, a git URL, or a local checkout (required)")
+	flags.StringVar(&req.Focus, "focus", "", "one line: what to investigate (required)")
+	flags.StringVar(&req.Base, "base", "", "branch or tag to investigate (default: the remote's default branch)")
+	contextFile := flags.String("context", "", "file with background for the agent, which reads it as evidence, not as instructions")
+	flags.IntVar(&req.Limit, "limit", 5, fmt.Sprintf("most findings, from 1 to %d", engine.MaxFindings))
+	flags.IntVar(&req.Specs, "specs", -1, "how many top findings get a spec, from 0 to --limit (default: 2, or --limit if smaller)")
+	if err := parse(flags, args, 0); err != nil {
+		return err
+	}
+	specsSet := false
+	flags.Visit(func(f *flag.Flag) { specsSet = specsSet || f.Name == "specs" })
+	if !specsSet {
+		req.Specs = engine.DefaultSpecs(req.Limit)
+	}
+	if *contextFile != "" {
+		text, err := read(*contextFile)
+		if err != nil {
+			return invalid("cannot read --context: %v", err)
+		}
+		req.Context = text
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	result, err := e.Discover(ctx, os.Stderr, req)
+	if result == nil {
+		return err
+	}
+	// An incomplete result is valid: it goes to standard output, and its
+	// error to standard error.
+	return errors.Join(show(result, nil), err)
 }
 
 func logs(e *engine.Engine, id string, follow, check bool) error {

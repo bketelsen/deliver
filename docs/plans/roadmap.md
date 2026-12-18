@@ -33,7 +33,7 @@ This plan takes `deliver` from a trial on one machine to a service that an orche
 
 ## Later / ideas
 
-- Read-only investigations of a repository that propose specs. The result format and its checks exist ([ADR-0013](../adr/0013-define-discovery-results-before-running-discoveries.md), [spec: discovery result](../specs/discovery-result.md)); nothing runs an investigation yet.
+- Read-only investigations of a repository that propose specs. The result format and its checks exist ([ADR-0013](../adr/0013-define-discovery-results-before-running-discoveries.md), [spec: discovery result](../specs/discovery-result.md)), and `deliver discover` runs one investigation with sandboxed Codex ([ADR-0015](../adr/0015-run-discoveries-read-only-with-sandboxed-codex.md), [command line: discover](../specs/cli.md#discover)). Pilot scans of real repositories, scheduling and other consumers are not built.
 - A container for each run, which would also hold Claude.
 - Settings for each repository, such as the models and the limits of the loops.
 - Releases with svu, and a documentation site ([org-wide decisions](../org-adrs.md#when-they-apply)). Both start to matter when somebody installs `deliver` without a checkout.
