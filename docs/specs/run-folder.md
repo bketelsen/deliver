@@ -45,10 +45,10 @@ Files in `attempts/<n>/`:
 
 | File | Writer | Content |
 | --- | --- | --- |
-| `attempt.json` | engine | `number`, `entry` (`start`, `publish`, `fix`), `publish`, `feedback`, `started_at` |
+| `attempt.json` | engine | `number`, `entry` (`start`, `publish`, `fix`), `publish`, `feedback`, `started_at`, `runner`, `state_format` |
 | `prepared` | supervisor | Marks that the workspace is ready |
 | `log` | supervisor, acp-runner | The output |
-| `state/` | acp-runner | Its journal |
+| `state/` | the runner | Its own state; for `acp-runner-journal`, acp-runner's journal |
 | `stop.json` | scripts | `outcome` and `reason` of a failed step |
 | `cancel` | engine | Marks a wanted stop |
 | `result.json` | supervisor | `outcome`, `reason`, `finished_at` |
@@ -66,7 +66,8 @@ Environment of the scripts:
 
 ## Rules
 
-- `request.json` never changes.
+- `request.json` never changes. Nor does `attempt.json` after the engine wrote it.
+- `runner` and `state_format` name the runner of the attempt and the format of `state/`. The engine writes `acp-runner` and `acp-runner-journal`. An attempt without both fields is from before them, and reads as `acp-runner` with `acp-runner-journal`. The engine refuses to read or continue an attempt with another pair.
 - Whoever works on a run holds an exclusive `flock` on `lock`. A run without a held lock does not work.
 - The supervisor writes `result.json` before it releases the lock.
 - `gates/verified` and `gates/reviewed` are removed at the start of each `verify`.
@@ -78,6 +79,6 @@ Environment of the scripts:
 
 ## References
 
-- Rationale: [ADR-0006](../adr/0006-bind-every-gate-to-one-commit.md), [ADR-0008](../adr/0008-keep-each-run-in-a-folder-with-one-supervisor.md), [ADR-0012](../adr/0012-remove-workspaces-but-keep-run-records.md)
+- Rationale: [ADR-0006](../adr/0006-bind-every-gate-to-one-commit.md), [ADR-0008](../adr/0008-keep-each-run-in-a-folder-with-one-supervisor.md), [ADR-0012](../adr/0012-remove-workspaces-but-keep-run-records.md), [ADR-0014](../adr/0014-put-the-runner-behind-an-internal-interface.md)
 - Context: [design: run engine](../design/run-engine.md), [design: delivery pipeline](../design/delivery-pipeline.md)
 - Built in: [roadmap, phase 1](../plans/roadmap.md)

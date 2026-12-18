@@ -27,6 +27,7 @@ This plan takes `deliver` from a trial on one machine to a service that an orche
 ## Phase 4 — Network listener
 
 - A service that calls `internal/engine` ([design: run engine](../design/run-engine.md#operational-notes)), with its own authentication.
+- Before it: transcripts of what a caller sees, and the runner behind an internal interface, with acp-runner as the only runner. Done 2026-12-18 ([ADR-0014](../adr/0014-put-the-runner-behind-an-internal-interface.md), [design: run engine](../design/run-engine.md#design)).
 - `resume` of interrupted runs after a restart.
 - **Done when:** a request from another machine starts a run, and the run survives a restart of the service.
 

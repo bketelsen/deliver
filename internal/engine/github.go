@@ -124,8 +124,15 @@ func (e *Engine) Triage(ctx context.Context, log io.Writer, repo, base, request 
 	if err != nil {
 		return nil, err
 	}
-	if code, last := e.acpRunner(ctx, log, "triage.yaml", workspace, filepath.Join(dir, "state"), env); code != 0 {
-		return nil, refuse(AgentFailed, "triage: %s", last)
+	// Triage keeps no run folder, so its runner is the one of a new attempt.
+	runner, err := e.runnerOf(Attempt{Runner: newMark.backend, StateFormat: newMark.stateFormat})
+	if err != nil {
+		return nil, err
+	}
+	if end := runner.run(ctx, job{
+		runbook: "triage.yaml", workspace: workspace, state: filepath.Join(dir, "state"), env: env, log: log,
+	}); end.kind != endDone {
+		return nil, refuse(AgentFailed, "triage: %s", end.words)
 	}
 	var t Triage
 	if err := readJSON(filepath.Join(handoff, "triage.json"), &t); err != nil {

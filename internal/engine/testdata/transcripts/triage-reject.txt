@@ -1,0 +1,17 @@
+$ deliver triage --repo <tmp>/acme/widget.git --request -
+exit 0
+{
+  "decision": "reject",
+  "reason": "already done",
+  "spec": null
+}
+stderr: [runner] triage cwd=<tmp>/runs/.triage-<n>/repo
+stderr: [runner] next: finish → end
+stderr: [runner] finished
+== effects at the end
+pushes:
+refs:
+  <commit-1> refs/heads/main
+commits:
+  <commit-1>  seed
+github:

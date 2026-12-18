@@ -1,0 +1,108 @@
+$ deliver start --repo acme/widget --spec - --publish --check-timeout 1m --ci-timeout 1m
+exit 0
+{
+  "created": true,
+  "id": "widget-b38dd9870a",
+  "key": "auto:837b0dafe97b80e77b6bbbdd99034fd2ce56323415de5e435ae461acef58cc2f",
+  "repo": "https://github.com/acme/widget.git",
+  "title": "feat: add ok",
+  "state": "running",
+  "step": "<racing>",
+  "next": [],
+  "publish": true,
+  "attempt": 1,
+  "steps": "<racing>",
+  "created_at": "<time>",
+  "started_at": "<time>",
+  "dir": "<tmp>/runs/widget-b38dd9870a"
+}
+$ deliver wait widget-b38dd9870a
+exit 0
+{
+  "id": "widget-b38dd9870a",
+  "key": "auto:837b0dafe97b80e77b6bbbdd99034fd2ce56323415de5e435ae461acef58cc2f",
+  "repo": "https://github.com/acme/widget.git",
+  "title": "feat: add ok",
+  "state": "finished",
+  "step": "ready",
+  "outcome": "ready-for-human",
+  "next": [
+    "revise"
+  ],
+  "publish": true,
+  "pr": "https://github.com/acme/widget/pull/7",
+  "head": "<commit-1>",
+  "review": {
+    "verdict": "approve",
+    "summary": "fake review",
+    "findings": []
+  },
+  "attempt": 1,
+  "steps": [
+    {
+      "step": "baseline",
+      "outcome": "success"
+    },
+    {
+      "step": "code",
+      "outcome": "success"
+    },
+    {
+      "step": "verify",
+      "outcome": "success"
+    },
+    {
+      "step": "review",
+      "outcome": "success"
+    },
+    {
+      "step": "gate",
+      "outcome": "success"
+    },
+    {
+      "step": "publish",
+      "outcome": "success"
+    },
+    {
+      "step": "ci",
+      "outcome": "success"
+    },
+    {
+      "step": "ready",
+      "outcome": "success"
+    }
+  ],
+  "created_at": "<time>",
+  "started_at": "<time>",
+  "finished_at": "<time>",
+  "dir": "<tmp>/runs/widget-b38dd9870a"
+}
+$ deliver logs widget-b38dd9870a
+exit 0
+log: [runner] deliver cwd=<tmp>/runs/widget-b38dd9870a/repo
+log: [runner] next: stay → baseline
+log: [runner] next: swap → code
+log: [runner] next: stay → verify
+log: [runner] next: swap → review
+log: [runner] next: stay → gate
+log: [runner] next: stay → publish
+log: [runner] next: stay → ci
+log: [runner] next: stay → ready
+log: [runner] next: finish → end
+log: [runner] finished
+log: deliver: ready-for-human 
+== effects at the end
+agents: code review
+pushes:
+  <none> <commit-1> refs/heads/acp/widget-b38dd9870a
+refs:
+  <commit-1> refs/heads/acp/widget-b38dd9870a
+  <commit-2> refs/heads/main
+commits:
+  <commit-1> <commit-2> feat: add ok
+  <commit-2>  seed
+refs/heads/acp/widget-b38dd9870a:ok = "good"
+github:
+  create
+  ready
+  label ready-for-human

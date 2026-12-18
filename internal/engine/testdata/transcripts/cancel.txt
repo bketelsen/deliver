@@ -1,0 +1,205 @@
+$ deliver start --repo <tmp>/acme/widget.git --spec - --publish --check-timeout 1m --ci-timeout 1m --skip-baseline
+exit 0
+{
+  "created": true,
+  "id": "<run>",
+  "key": "<key>",
+  "repo": "<tmp>/acme/widget.git",
+  "title": "feat: add ok",
+  "state": "running",
+  "step": "<racing>",
+  "next": [],
+  "publish": true,
+  "attempt": 1,
+  "steps": "<racing>",
+  "created_at": "<time>",
+  "started_at": "<time>",
+  "dir": "<tmp>/runs/<run>"
+}
+$ deliver status <run>
+exit 0
+{
+  "id": "<run>",
+  "key": "<key>",
+  "repo": "<tmp>/acme/widget.git",
+  "title": "feat: add ok",
+  "state": "running",
+  "step": "verify",
+  "next": [],
+  "publish": true,
+  "attempt": 1,
+  "steps": [
+    {
+      "step": "baseline",
+      "outcome": "success"
+    },
+    {
+      "step": "code",
+      "outcome": "success"
+    },
+    {
+      "step": "verify"
+    }
+  ],
+  "created_at": "<time>",
+  "started_at": "<time>",
+  "dir": "<tmp>/runs/<run>"
+}
+$ deliver revise <run> --feedback -
+exit 1
+stderr: {"error":{"code":"busy","message":"run <run> is running; wait for it or cancel it first"}}
+$ deliver cancel <run>
+exit 0
+{
+  "id": "<run>",
+  "key": "<key>",
+  "repo": "<tmp>/acme/widget.git",
+  "title": "feat: add ok",
+  "state": "finished",
+  "step": "verify",
+  "outcome": "cancelled",
+  "next": [
+    "resume",
+    "revise"
+  ],
+  "publish": true,
+  "attempt": 1,
+  "steps": [
+    {
+      "step": "baseline",
+      "outcome": "success"
+    },
+    {
+      "step": "code",
+      "outcome": "success"
+    },
+    {
+      "step": "verify"
+    }
+  ],
+  "created_at": "<time>",
+  "started_at": "<time>",
+  "finished_at": "<time>",
+  "dir": "<tmp>/runs/<run>"
+}
+$ deliver cancel <run>
+exit 1
+stderr: {"error":{"code":"not-running","message":"run <run> is not running: it has the outcome cancelled"}}
+$ deliver logs <run>
+exit 0
+log: [runner] deliver cwd=<tmp>/runs/<run>/repo
+log: [runner] next: stay → baseline
+log: [runner] next: swap → code
+log: [runner] next: stay → verify
+log: [runner] cancelling
+log: [runner] stopped: aborted
+log: deliver: cancelled 
+$ deliver resume <run>
+exit 0
+{
+  "id": "<run>",
+  "key": "<key>",
+  "repo": "<tmp>/acme/widget.git",
+  "title": "feat: add ok",
+  "state": "running",
+  "step": "<racing>",
+  "next": [],
+  "publish": true,
+  "attempt": 1,
+  "steps": "<racing>",
+  "created_at": "<time>",
+  "started_at": "<time>",
+  "dir": "<tmp>/runs/<run>"
+}
+$ deliver wait <run>
+exit 0
+{
+  "id": "<run>",
+  "key": "<key>",
+  "repo": "<tmp>/acme/widget.git",
+  "title": "feat: add ok",
+  "state": "finished",
+  "step": "ready",
+  "outcome": "pushed",
+  "next": [
+    "revise"
+  ],
+  "publish": true,
+  "head": "<commit-1>",
+  "review": {
+    "verdict": "approve",
+    "summary": "fake review",
+    "findings": []
+  },
+  "attempt": 1,
+  "steps": [
+    {
+      "step": "baseline",
+      "outcome": "success"
+    },
+    {
+      "step": "code",
+      "outcome": "success"
+    },
+    {
+      "step": "verify",
+      "outcome": "success"
+    },
+    {
+      "step": "review",
+      "outcome": "success"
+    },
+    {
+      "step": "gate",
+      "outcome": "success"
+    },
+    {
+      "step": "publish",
+      "outcome": "success"
+    },
+    {
+      "step": "ci",
+      "outcome": "success"
+    },
+    {
+      "step": "ready",
+      "outcome": "success"
+    }
+  ],
+  "created_at": "<time>",
+  "started_at": "<time>",
+  "finished_at": "<time>",
+  "dir": "<tmp>/runs/<run>"
+}
+$ deliver logs <run>
+exit 0
+log: [runner] deliver cwd=<tmp>/runs/<run>/repo
+log: [runner] next: stay → baseline
+log: [runner] next: swap → code
+log: [runner] next: stay → verify
+log: [runner] cancelling
+log: [runner] stopped: aborted
+log: deliver: cancelled 
+log: [runner] deliver cwd=<tmp>/runs/<run>/repo
+log: [runner] next: swap → review
+log: [runner] next: stay → gate
+log: [runner] next: stay → publish
+log: [runner] next: stay → ci
+log: [runner] next: stay → ready
+log: [runner] next: finish → end
+log: [runner] finished
+log: deliver: pushed 
+== effects at the end
+agents: code review
+pushes:
+  <commit-2> <commit-3> refs/heads/main
+  <none> <commit-1> refs/heads/acp/<run>
+refs:
+  <commit-1> refs/heads/acp/<run>
+  <commit-3> refs/heads/main
+commits:
+  <commit-1> <commit-3> feat: add ok
+  <commit-3> <commit-2> seed
+  <commit-2>  seed
+refs/heads/acp/<run>:ok = "good"
+github:

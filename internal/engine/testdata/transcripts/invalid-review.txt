@@ -1,0 +1,85 @@
+$ deliver start --repo <tmp>/acme/widget.git --spec - --publish --check-timeout 1m --ci-timeout 1m
+exit 0
+{
+  "created": true,
+  "id": "<run>",
+  "key": "<key>",
+  "repo": "<tmp>/acme/widget.git",
+  "title": "feat: add ok",
+  "state": "running",
+  "step": "<racing>",
+  "next": [],
+  "publish": true,
+  "attempt": 1,
+  "steps": "<racing>",
+  "created_at": "<time>",
+  "started_at": "<time>",
+  "dir": "<tmp>/runs/<run>"
+}
+$ deliver wait <run>
+exit 0
+{
+  "id": "<run>",
+  "key": "<key>",
+  "repo": "<tmp>/acme/widget.git",
+  "title": "feat: add ok",
+  "state": "finished",
+  "step": "review",
+  "outcome": "agent-failed",
+  "reason": "review: <tmp>/runs/<run>/handoff/review.json needs a verdict (approve or request-changes), a summary and findings with severity and message; request-changes if and only if a finding is blocking",
+  "next": [
+    "revise"
+  ],
+  "publish": true,
+  "attempt": 1,
+  "steps": [
+    {
+      "step": "baseline",
+      "outcome": "success"
+    },
+    {
+      "step": "code",
+      "outcome": "success"
+    },
+    {
+      "step": "verify",
+      "outcome": "success"
+    },
+    {
+      "step": "review",
+      "outcome": "failure"
+    },
+    {
+      "step": "review",
+      "outcome": "failure"
+    },
+    {
+      "step": "review",
+      "outcome": "failure"
+    }
+  ],
+  "created_at": "<time>",
+  "started_at": "<time>",
+  "finished_at": "<time>",
+  "dir": "<tmp>/runs/<run>"
+}
+$ deliver logs <run>
+exit 0
+log: [runner] deliver cwd=<tmp>/runs/<run>/repo
+log: [runner] next: stay → baseline
+log: [runner] next: swap → code
+log: [runner] next: stay → verify
+log: [runner] next: swap → review
+log: [runner] next: stay → review
+log: [runner] next: stay → review
+log: [runner] next: fail → end
+log: [runner] failed: stderr:
+log: deliver: agent-failed review: <tmp>/runs/<run>/handoff/review.json needs a verdict (approve or request-changes), a summary and findings with severity and message; request-changes if and only if a finding is blocking
+== effects at the end
+agents: code review review review
+pushes:
+refs:
+  <commit-1> refs/heads/main
+commits:
+  <commit-1>  seed
+github:

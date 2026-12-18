@@ -1,0 +1,175 @@
+$ deliver start --repo <tmp>/acme/widget.git --spec - --publish --check-timeout 1m --ci-timeout 1m --publish=false
+exit 0
+{
+  "created": true,
+  "id": "<run>",
+  "key": "<key>",
+  "repo": "<tmp>/acme/widget.git",
+  "title": "feat: add ok",
+  "state": "running",
+  "step": "<racing>",
+  "next": [],
+  "publish": false,
+  "attempt": 1,
+  "steps": "<racing>",
+  "created_at": "<time>",
+  "started_at": "<time>",
+  "dir": "<tmp>/runs/<run>"
+}
+$ deliver wait <run>
+exit 0
+{
+  "id": "<run>",
+  "key": "<key>",
+  "repo": "<tmp>/acme/widget.git",
+  "title": "feat: add ok",
+  "state": "finished",
+  "step": "ready",
+  "outcome": "verified",
+  "next": [
+    "resume --publish",
+    "revise"
+  ],
+  "publish": false,
+  "head": "<commit-1>",
+  "review": {
+    "verdict": "approve",
+    "summary": "fake review",
+    "findings": []
+  },
+  "attempt": 1,
+  "steps": [
+    {
+      "step": "baseline",
+      "outcome": "success"
+    },
+    {
+      "step": "code",
+      "outcome": "success"
+    },
+    {
+      "step": "verify",
+      "outcome": "success"
+    },
+    {
+      "step": "review",
+      "outcome": "success"
+    },
+    {
+      "step": "gate",
+      "outcome": "success"
+    },
+    {
+      "step": "publish",
+      "outcome": "success"
+    },
+    {
+      "step": "ci",
+      "outcome": "success"
+    },
+    {
+      "step": "ready",
+      "outcome": "success"
+    }
+  ],
+  "created_at": "<time>",
+  "started_at": "<time>",
+  "finished_at": "<time>",
+  "dir": "<tmp>/runs/<run>"
+}
+== effects after the dry run
+agents: code review
+pushes:
+refs:
+  <commit-2> refs/heads/main
+commits:
+  <commit-2>  seed
+github:
+$ deliver resume <run>
+exit 1
+stderr: {"error":{"code":"not-allowed","message":"run <run> is a finished dry run; resume it with publish to open the pull request"}}
+$ deliver resume <run> --publish
+exit 0
+{
+  "id": "<run>",
+  "key": "<key>",
+  "repo": "<tmp>/acme/widget.git",
+  "title": "feat: add ok",
+  "state": "running",
+  "step": "<racing>",
+  "next": [],
+  "publish": true,
+  "head": "<commit-1>",
+  "review": {
+    "verdict": "approve",
+    "summary": "fake review",
+    "findings": []
+  },
+  "attempt": 2,
+  "steps": "<racing>",
+  "created_at": "<time>",
+  "started_at": "<time>",
+  "dir": "<tmp>/runs/<run>"
+}
+$ deliver wait <run>
+exit 0
+{
+  "id": "<run>",
+  "key": "<key>",
+  "repo": "<tmp>/acme/widget.git",
+  "title": "feat: add ok",
+  "state": "finished",
+  "step": "ready",
+  "outcome": "pushed",
+  "next": [
+    "revise"
+  ],
+  "publish": true,
+  "head": "<commit-1>",
+  "review": {
+    "verdict": "approve",
+    "summary": "fake review",
+    "findings": []
+  },
+  "attempt": 2,
+  "steps": [
+    {
+      "step": "publish",
+      "outcome": "success"
+    },
+    {
+      "step": "ci",
+      "outcome": "success"
+    },
+    {
+      "step": "ready",
+      "outcome": "success"
+    }
+  ],
+  "created_at": "<time>",
+  "started_at": "<time>",
+  "finished_at": "<time>",
+  "dir": "<tmp>/runs/<run>"
+}
+$ deliver logs <run>
+exit 0
+log: [runner] deliver cwd=<tmp>/runs/<run>/repo
+log: [runner] next: stay → reenter
+log: [runner] next: stay → publish
+log: [runner] next: stay → ci
+log: [runner] next: stay → ready
+log: [runner] next: finish → end
+log: [runner] finished
+log: deliver: pushed 
+== effects at the end
+agents: code review
+pushes:
+  <none> <commit-1> refs/heads/acp/<run>
+refs:
+  <commit-1> refs/heads/acp/<run>
+  <commit-2> refs/heads/main
+commits:
+  <commit-1> <commit-2> feat: add ok
+  <commit-2>  seed
+refs/heads/acp/<run>:ok = "good"
+github:

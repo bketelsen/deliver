@@ -1,0 +1,159 @@
+$ deliver start --repo <tmp>/acme/widget.git --spec - --publish --check-timeout 1m --ci-timeout 1m
+exit 0
+{
+  "created": true,
+  "id": "<run>",
+  "key": "<key>",
+  "repo": "<tmp>/acme/widget.git",
+  "title": "feat: add ok",
+  "state": "running",
+  "step": "<racing>",
+  "next": [],
+  "publish": true,
+  "attempt": 1,
+  "steps": "<racing>",
+  "created_at": "<time>",
+  "started_at": "<time>",
+  "dir": "<tmp>/runs/<run>"
+}
+$ deliver wait <run>
+exit 0
+{
+  "id": "<run>",
+  "key": "<key>",
+  "repo": "<tmp>/acme/widget.git",
+  "title": "feat: add ok",
+  "state": "finished",
+  "step": "baseline",
+  "outcome": "base-broken",
+  "reason": "baseline: 'make ci' already fails on <commit-1>.short, before any change:\nbroken\nmake: *** [Makefile:2: ci] Error 1",
+  "next": [
+    "resume"
+  ],
+  "publish": true,
+  "attempt": 1,
+  "steps": [
+    {
+      "step": "baseline",
+      "outcome": "failure"
+    }
+  ],
+  "created_at": "<time>",
+  "started_at": "<time>",
+  "finished_at": "<time>",
+  "dir": "<tmp>/runs/<run>"
+}
+$ deliver logs <run>
+exit 0
+log: [runner] deliver cwd=<tmp>/runs/<run>/repo
+log: [runner] next: stay → baseline
+log: [runner] next: fail → end
+log: [runner] failed: stderr:
+log: deliver: base-broken baseline: 'make ci' already fails on <commit-1>.short, before any change:
+$ deliver resume <run>
+exit 0
+{
+  "id": "<run>",
+  "key": "<key>",
+  "repo": "<tmp>/acme/widget.git",
+  "title": "feat: add ok",
+  "state": "running",
+  "step": "<racing>",
+  "next": [],
+  "publish": true,
+  "attempt": 2,
+  "steps": "<racing>",
+  "created_at": "<time>",
+  "started_at": "<time>",
+  "dir": "<tmp>/runs/<run>"
+}
+$ deliver wait <run>
+exit 0
+{
+  "id": "<run>",
+  "key": "<key>",
+  "repo": "<tmp>/acme/widget.git",
+  "title": "feat: add ok",
+  "state": "finished",
+  "step": "ready",
+  "outcome": "pushed",
+  "next": [
+    "revise"
+  ],
+  "publish": true,
+  "head": "<commit-2>",
+  "review": {
+    "verdict": "approve",
+    "summary": "fake review",
+    "findings": []
+  },
+  "attempt": 2,
+  "steps": [
+    {
+      "step": "baseline",
+      "outcome": "success"
+    },
+    {
+      "step": "code",
+      "outcome": "success"
+    },
+    {
+      "step": "verify",
+      "outcome": "success"
+    },
+    {
+      "step": "review",
+      "outcome": "success"
+    },
+    {
+      "step": "gate",
+      "outcome": "success"
+    },
+    {
+      "step": "publish",
+      "outcome": "success"
+    },
+    {
+      "step": "ci",
+      "outcome": "success"
+    },
+    {
+      "step": "ready",
+      "outcome": "success"
+    }
+  ],
+  "created_at": "<time>",
+  "started_at": "<time>",
+  "finished_at": "<time>",
+  "dir": "<tmp>/runs/<run>"
+}
+$ deliver logs <run>
+exit 0
+log: [runner] deliver cwd=<tmp>/runs/<run>/repo
+log: [runner] next: stay → baseline
+log: [runner] next: swap → code
+log: [runner] next: stay → verify
+log: [runner] next: swap → review
+log: [runner] next: stay → gate
+log: [runner] next: stay → publish
+log: [runner] next: stay → ci
+log: [runner] next: stay → ready
+log: [runner] next: finish → end
+log: [runner] finished
+log: deliver: pushed 
+== effects at the end
+agents: code review
+pushes:
+  <commit-3> <commit-1> refs/heads/main
+  <commit-1> <commit-4> refs/heads/main
+  <none> <commit-2> refs/heads/acp/<run>
+refs:
+  <commit-2> refs/heads/acp/<run>
+  <commit-4> refs/heads/main
+commits:
+  <commit-2> <commit-4> feat: add ok
+  <commit-4> <commit-1> seed
+  <commit-1> <commit-3> seed
+  <commit-3>  seed
+refs/heads/acp/<run>:ok = "good"
+github:
