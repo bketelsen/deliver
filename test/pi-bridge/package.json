@@ -1,0 +1,9 @@
+{
+  "name": "deliver-pi-bridge-evaluation",
+  "private": true,
+  "description": "Step A of the Pi evaluation: pi-acp and pi pinned for an offline test against a fake endpoint. Not used by the pipeline.",
+  "dependencies": {
+    "@earendil-works/pi-coding-agent": "1.10.0",
+    "pi-acp": "0.0.36"
+  }
+}
